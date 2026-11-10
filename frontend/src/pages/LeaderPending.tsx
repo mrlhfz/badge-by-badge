@@ -66,6 +66,8 @@ export default function LeaderPending() {
                     <span className="tag">
                         {entry.scout_name} · {entry.badge_name} · {entry.entry_date}
                     </span>
+                    {/* Every entry on this screen is still waiting, so it shows the amber tag */}
+                    <span className="tag tag-progress">Waiting</span>
                     {entry.note && <p>Scout's note: {entry.note}</p>}
                     <CommentBox
                         entryId={entry.id}

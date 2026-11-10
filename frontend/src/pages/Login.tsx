@@ -94,6 +94,12 @@ function LoginForm({
             </label>
             {error && <p role="alert">{error}</p>}
             <button type="submit">Sign in</button>
+            <hr className="login-divider" />
+            <p className="pin-prompt">Got a PIN from your Leader or Admin?</p>
+            {/* Disabled until the PIN claim screen is built (#11) */}
+            <button type="button" className="claim-button" disabled>
+                Claim your account
+            </button>
         </form>
     );
 }

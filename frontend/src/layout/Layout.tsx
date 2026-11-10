@@ -19,7 +19,30 @@ export default function Layout() {
             {/* The top bar only shows once someone is signed in */}
             {session && (
                 <nav>
-                    <h1>Badge-by-Badge</h1>
+                    {/* The tent-tree icon beside the app name; it takes the title's white colour */}
+                    <h1 className="brand">
+                        <svg
+                            className="brand-icon"
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="4" cy="4" r="2" />
+                            <path d="m14 5 3-3 3 3" />
+                            <path d="m14 10 3-3 3 3" />
+                            <path d="M17 14V2" />
+                            <path d="M17 14H7l-5 8h20Z" />
+                            <path d="M8 14v8" />
+                            <path d="m9 14 5 8" />
+                        </svg>
+                        Badge-by-Badge
+                    </h1>
                     <button
                         type="button"
                         className="menu-toggle"
@@ -64,9 +87,14 @@ export default function Layout() {
                                     Badges
                                 </NavLink>
                                 <NavLink to="/admin/scouts" onClick={closeMenu}>
-                                    Verify Scouts
+                                    Scouts
                                 </NavLink>
                             </>
+                        )}
+                        {role === Role.Leader && (
+                            <NavLink to="/troop" onClick={closeMenu}>
+                                My troop
+                            </NavLink>
                         )}
                         <button
                             type="button"

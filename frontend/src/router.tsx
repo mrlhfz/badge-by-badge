@@ -40,10 +40,10 @@ export const router = createBrowserRouter([
                         // Leader screens: only Leaders get through
                         element: <RequireRole allowed={[Role.Leader]} />,
                         children: [
-                            { path: "leader", element: <LeaderTroop /> },
-                            { path: "leader/pending", element: <LeaderPending /> },
-                            { path: "leader/log", element: <LeaderLog /> },
-                            { path: "leader/scouts/:scoutId", element: <LeaderScout /> },
+                            { path: "troop", element: <LeaderTroop /> },
+                            { path: "troop/pending", element: <LeaderPending /> },
+                            { path: "troop/log", element: <LeaderLog /> },
+                            { path: "troop/scouts/:scoutId", element: <LeaderScout /> },
                         ],
                     },
                 ],

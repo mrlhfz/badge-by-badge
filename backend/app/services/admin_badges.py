@@ -2,13 +2,13 @@ import uuid
 from datetime import UTC, datetime
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.catalog import Level, Stream
-from app.models.progress import Badge
-from app.schemas.admin_badges import BadgeCreate, BadgeUpdate
+from app.models.progress import Badge, Requirement
+from app.schemas.admin_badges import BadgeAdminOut, BadgeCreate, BadgeUpdate
 
 
 # Loads a badge, deleted or not, or returns 404
@@ -57,16 +57,50 @@ def duplicate_name_error(
     return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
 
 
+# Fills in each badge's live requirement count and its level's top award.
+# Kept apart from the queries so the logic can be tested without a database.
+def with_counts(
+    badges: list[Badge], counts: dict[uuid.UUID, int], top_award: str
+) -> list[BadgeAdminOut]:
+    return [
+        BadgeAdminOut(
+            id=badge.id,
+            level_id=badge.level_id,
+            stream_id=badge.stream_id,
+            name=badge.name,
+            description=badge.description,
+            sort_order=badge.sort_order,
+            kind=badge.kind,
+            path_row=badge.path_row,
+            deleted_at=badge.deleted_at,
+            # A badge with no live requirements has no row in counts, so it counts as 0
+            requirement_count=counts.get(badge.id, 0),
+            top_award=top_award,
+        )
+        for badge in badges
+    ]
+
+
 # Every badge on a level, including soft-deleted ones, in display order
-def list_badges(db: Session, level_id: uuid.UUID) -> list[Badge]:
-    return list(
-        db.scalars(
-            select(Badge)
-            .where(Badge.level_id == level_id)
-            # Path order first, so the list follows the order Scouts complete it; off-path badges go last
-            .order_by(Badge.path_row.nulls_last(), Badge.sort_order)
+def list_badges(db: Session, level_id: uuid.UUID) -> list[BadgeAdminOut]:
+    badges = db.scalars(
+        select(Badge)
+        .where(Badge.level_id == level_id)
+        # Path order first, so the list follows the order Scouts complete it; off-path badges go last
+        .order_by(Badge.path_row.nulls_last(), Badge.sort_order)
+    ).all()
+    # One query counts the live requirements of every badge on the level
+    counts = dict(
+        db.execute(
+            select(Requirement.badge_id, func.count(Requirement.id))
+            .where(Requirement.deleted_at.is_(None))
+            .group_by(Requirement.badge_id)
         ).all()
     )
+    level = db.get(Level, level_id)
+    # A badge always has a level (foreign key), so a missing level only means an empty list
+    top_award = level.top_award if level else ""
+    return with_counts(list(badges), counts, top_award)
 
 
 # Creates a badge; a duplicate name at the same level and stream is a 409

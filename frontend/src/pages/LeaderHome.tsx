@@ -54,12 +54,12 @@ export default function LeaderHome() {
             <div className="path-row">
                 <h2>Waiting for you</h2>
                 <div className="badge-grid">
-                    <Link to="/leader" className="badge-card">
+                    <Link to="/troop" className="badge-card">
                         <div className="badge-image" aria-hidden="true" />
                         <span className="badge-name">Scouts</span>
                         <span className="tag">{summary.scout_count}</span>
                     </Link>
-                    <Link to="/leader/pending" className="badge-card">
+                    <Link to="/troop/pending" className="badge-card">
                         <div className="badge-image" aria-hidden="true" />
                         <span className="badge-name">Entries to confirm</span>
                         <span
@@ -70,7 +70,7 @@ export default function LeaderHome() {
                             {summary.pending_entries}
                         </span>
                     </Link>
-                    <Link to="/leader/log" className="badge-card">
+                    <Link to="/troop/log" className="badge-card">
                         <div className="badge-image" aria-hidden="true" />
                         <span className="badge-name">My log</span>
                         <span className="tag">Confirmed and commented</span>

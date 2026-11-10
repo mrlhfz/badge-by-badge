@@ -43,7 +43,7 @@ export function AdminHomeView({ home }: { home: AdminHome }) {
     const scoutWord = home.unverified_scouts === 1 ? "Scout" : "Scouts";
 
     return (
-        <section>
+        <section className="wide-page">
             <header className="home-header">
                 {/* The title and the Admin tag sit on one line, as in the Scout greeting */}
                 <div className="greeting-row">

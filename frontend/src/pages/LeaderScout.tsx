@@ -94,6 +94,10 @@ export default function LeaderScout() {
                         <span className="tag">
                             {entry.badge_name} · {entry.entry_date}
                         </span>
+                        {/* Pending entries show the amber tag, as on the wireframe */}
+                        {entry.status === EntryStatus.Pending && (
+                            <span className="tag tag-progress">Waiting</span>
+                        )}
                         {entry.note && <p>Scout's note: {entry.note}</p>}
                         <CommentBox
                             entryId={entry.id}

@@ -72,25 +72,46 @@ export default function AdminScouts() {
                 </div>
             </header>
             {scouts.length === 0 && <p>No Scouts yet.</p>}
-            <ul>
-                {scouts.map((scout) => (
-                    <li key={scout.id} className="scout-row">
-                        <div className="scout-identity">
-                            <span className="scout-name">{scout.full_name}</span>
-                            <VerificationIcon verified={scout.is_verified} />
-                        </div>
-                        <div className="scout-actions">
-                            <button
-                                type="button"
-                                className={scout.is_verified ? "delete-button" : undefined}
-                                onClick={() => change(scout)}
-                            >
-                                {scout.is_verified ? "Unverify" : "Verify"}
-                            </button>
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            {scouts.length > 0 && (
+                <div className="table-wrap">
+                    <table className="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Scout</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" className="table-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {scouts.map((scout) => (
+                                <tr key={scout.id}>
+                                    <td>
+                                        <div className="scout-identity">
+                                            <span className="scout-name">{scout.full_name}</span>
+                                            <VerificationIcon verified={scout.is_verified} />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {/* Amber while waiting, green once verified */}
+                                        <span className={scout.is_verified ? "tag tag-done" : "tag tag-progress"}>
+                                            {scout.is_verified ? "Verified" : "Waiting"}
+                                        </span>
+                                    </td>
+                                    <td className="table-actions">
+                                        <button
+                                            type="button"
+                                            className={scout.is_verified ? "delete-button" : undefined}
+                                            onClick={() => change(scout)}
+                                        >
+                                            {scout.is_verified ? "Unverify" : "Verify"}
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
             {actionError && <p role="alert">{actionError}</p>}
         </section>
     );

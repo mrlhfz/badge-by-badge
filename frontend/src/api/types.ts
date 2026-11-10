@@ -98,6 +98,10 @@ export type AdminBadge = {
     kind: BadgeKind;
     path_row: number | null;
     deleted_at: string | null;
+    // How many live requirements the badge has
+    requirement_count: number;
+    // The top award of the badge's level, shown as "Counts toward"
+    top_award: string;
 };
 
 // Leader: one Scout in their troop

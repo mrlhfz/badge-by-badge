@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import type { AdminBadge, Catalog } from "../api/types";
+import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
+import type { AdminBadge, Catalog, CatalogItem } from "../api/types";
 import AdminRequirements from "../components/AdminRequirements";
 import { BadgeKind } from "../enums";
 import { authedRequest } from "../lib/api";
 import { useAuth } from "../lib/useAuth";
 
+// The chip that shows the badges of every level at once
+const ALL_LEVELS = "all";
+
+// The level ids to load: every level for the "All levels" chip, otherwise just the one
+function levelIdsFor(level: string, levels: CatalogItem[]): string[] {
+    return level === ALL_LEVELS ? levels.map((item) => item.id) : [level];
+}
+
+// The badge catalog: level chips and a search box above a table of badges
 export default function AdminBadges() {
     const { session } = useAuth();
     const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -15,19 +24,23 @@ export default function AdminBadges() {
     const [openBadgeId, setOpenBadgeId] = useState<string | null>(null);
     // Whether the form for a new badge is open
     const [creating, setCreating] = useState(false);
+    // The search text, matched against badge names
+    const [query, setQuery] = useState("");
     // Page-level error for loading failures; actionError for a save or delete that failed
     const [error, setError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
 
-    // Load the badges for one level, using the current session token
-    const loadBadges = useCallback(
-        (token: string, level: string) => {
-            authedRequest<AdminBadge[]>(`/admin/badges?level_id=${level}`, token)
-                .then(setBadges)
-                .catch(() => setError("Could not load badges"));
-        },
-        [],
-    );
+    // Load the badges for each level in the list, using the current session token
+    const loadBadges = useCallback((token: string, levelIds: string[]) => {
+        Promise.all(
+            levelIds.map((level) =>
+                authedRequest<AdminBadge[]>(`/admin/badges?level_id=${level}`, token),
+            ),
+        )
+            // Each level's list is one array; flat() joins them into one list
+            .then((lists) => setBadges(lists.flat()))
+            .catch(() => setError("Could not load badges"));
+    }, []);
 
     // Load the levels and streams, then the first level's badges
     useEffect(() => {
@@ -40,7 +53,7 @@ export default function AdminBadges() {
                 const first = loaded.levels[0]?.id ?? "";
                 setLevelId(first);
                 if (first) {
-                    loadBadges(session.access_token, first);
+                    loadBadges(session.access_token, [first]);
                 }
             })
             .catch(() => setError("Could not load levels"));
@@ -51,8 +64,8 @@ export default function AdminBadges() {
         setLevelId(level);
         setEditing(null);
         setOpenBadgeId(null);
-        if (session) {
-            loadBadges(session.access_token, level);
+        if (session && catalog) {
+            loadBadges(session.access_token, levelIdsFor(level, catalog.levels));
         }
     }
 
@@ -63,8 +76,8 @@ export default function AdminBadges() {
             await call();
             setEditing(null);
             setCreating(false);
-            if (session) {
-                loadBadges(session.access_token, levelId);
+            if (session && catalog) {
+                loadBadges(session.access_token, levelIdsFor(levelId, catalog.levels));
             }
         } catch {
             // Keep the list on screen, and show the message above it
@@ -116,157 +129,223 @@ export default function AdminBadges() {
         return <p>Loading...</p>;
     }
 
-    // Deleted badges stay in the list, but only live ones count toward the total
-    const liveCount = badges.filter((badge) => !badge.deleted_at).length;
+    // The badges whose name contains the search text, ignoring case
+    const search = query.trim().toLowerCase();
+    // Matching badges, with deleted ones last; the sort keeps the server's order within each group
+    const shown = badges
+        .filter((badge) => badge.name.toLowerCase().includes(search))
+        .sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at));
+    // The name of a badge's level, for the Level column
+    function levelNameOf(id: string): string {
+        return catalog?.levels.find((level) => level.id === id)?.name ?? "";
+    }
+    // The form's default level: the chosen one, or the first level when "All levels" is on
+    const formLevelId = levelId === ALL_LEVELS ? (catalog.levels[0]?.id ?? "") : levelId;
 
     return (
-        <section>
+        <section className="wide-page">
             <header className="home-header">
-                <h1>Badge catalog</h1>
-                <div className="header-row">
-                    <label>
-                        Level{" "}
-                        <select value={levelId} onChange={(e) => changeLevel(e.target.value)}>
-                            {catalog.levels.map((level) => (
-                                <option key={level.id} value={level.id}>
-                                    {level.name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <button
-                        type="button"
-                        className="add-button"
-                        onClick={() => setCreating(true)}
-                        aria-label="Add badge"
-                        title="Add badge"
-                    >
-                        {/* A circle-plus icon, using the same shapes as the Lucide icon */}
-                        <svg
-                            width="28"
-                            height="28"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="12" cy="12" r="10" />
-                            <path d="M8 12h8" />
-                            <path d="M12 8v8" />
-                        </svg>
+                {/* The title and the add button sit on one line */}
+                <div className="catalog-heading">
+                    <h1>Badge catalog</h1>
+                    <button type="button" onClick={() => setCreating(true)}>
+                        + Add badge
                     </button>
-                    <span className="tag">{liveCount} badges</span>
                 </div>
+                <p>Each badge belongs to exactly one level.</p>
             </header>
+
+            {/* The level dropdown on the left, the search box on the right */}
+            <div className="catalog-toolbar">
+                <select
+                    className="level-select"
+                    aria-label="Level"
+                    value={levelId}
+                    onChange={(e) => changeLevel(e.target.value)}
+                >
+                    <option value={ALL_LEVELS}>All levels</option>
+                    {catalog.levels.map((level) => (
+                        <option key={level.id} value={level.id}>
+                            {level.name}
+                        </option>
+                    ))}
+                </select>
+                <div className="search-box">
+                    <input
+                        type="search"
+                        className="catalog-search"
+                        placeholder="Search badges"
+                        aria-label="Search badges"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                    />
+                    {/* A search icon at the right end of the input, using the same shape as the Lucide icon */}
+                    <svg
+                        className="search-icon"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                </div>
+            </div>
+
             {creating && (
                 <div className="progress-card">
                     <p className="eyebrow">New badge</p>
                     <BadgeEditForm
                         catalog={catalog}
-                        defaultLevelId={levelId}
+                        defaultLevelId={formLevelId}
                         onSave={create}
                         onCancel={() => setCreating(false)}
                     />
                 </div>
             )}
             {actionError && <p role="alert">{actionError}</p>}
-            <ul>
-                {badges.map((badge) => (
-                    <li key={badge.id}>
-                        <div className="scout-row badge-admin-row">
-                            <div>
-                                <span className="badge-name">{badge.name}</span>
-                                <div className="tags">
-                                    <span className="tag">
-                                        {badge.kind === BadgeKind.Compulsory ? "Compulsory" : "Skill"}
-                                    </span>
-                                </div>
-                            </div>
-                            {badge.deleted_at ? (
-                                <span className="tag tag-locked">Deleted</span>
-                            ) : (
-                                <div className="scout-actions">
-                                    <button
-                                        type="button"
-                                        className="link-button"
-                                        onClick={() =>
-                                            setOpenBadgeId(
-                                                openBadgeId === badge.id ? null : badge.id,
-                                            )
-                                        }
-                                    >
-                                        Requirements
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="pen-button"
-                                        onClick={() => setEditing(badge)}
-                                        aria-label="Edit"
-                                        title="Edit"
-                                    >
-                                        {/* A square-pen icon, using the same shapes as the Lucide icon */}
-                                        <svg
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                            <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
-                                        </svg>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="trash-button"
-                                        onClick={() => remove(badge)}
-                                        aria-label="Delete"
-                                        title="Delete"
-                                    >
-                                        {/* A trash icon, using the same shapes as the Lucide icon */}
-                                        <svg
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M3 6h18" />
-                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                            <path d="M10 11v6" />
-                                            <path d="M14 11v6" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-                        {session && openBadgeId === badge.id && (
-                            <AdminRequirements badgeId={badge.id} token={session.access_token} />
-                        )}
-                        {editing?.id === badge.id && (
-                            <BadgeEditForm
-                                badge={badge}
-                                catalog={catalog}
-                                defaultLevelId={levelId}
-                                onSave={(form) => save(badge, form)}
-                                onCancel={() => setEditing(null)}
-                            />
-                        )}
-                    </li>
-                ))}
-            </ul>
+
+            {shown.length === 0 && <p>No badges match.</p>}
+            {shown.length > 0 && (
+                <div className="table-wrap">
+                    <table className="data-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Image</th>
+                                <th scope="col">Badge</th>
+                                <th scope="col">Level</th>
+                                <th scope="col">Requirements</th>
+                                <th scope="col">Counts toward</th>
+                                <th scope="col" className="table-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {shown.map((badge) => (
+                                // A fragment holds the badge's row, then its panels, which open below it
+                                <Fragment key={badge.id}>
+                                    <tr>
+                                        <td>
+                                            {/* Grey placeholder until badges have pictures */}
+                                            <div className="badge-thumb" aria-hidden="true" />
+                                        </td>
+                                        <td>
+                                            {badge.deleted_at ? (
+                                                <span className="badge-name">
+                                                    {badge.name}{" "}
+                                                    <span className="tag tag-locked">Deleted</span>
+                                                </span>
+                                            ) : (
+                                                // The name opens the requirements panel below the row
+                                                <button
+                                                    type="button"
+                                                    className="name-button"
+                                                    aria-expanded={openBadgeId === badge.id}
+                                                    onClick={() =>
+                                                        setOpenBadgeId(
+                                                            openBadgeId === badge.id ? null : badge.id,
+                                                        )
+                                                    }
+                                                >
+                                                    {badge.name}
+                                                </button>
+                                            )}
+                                        </td>
+                                        <td>{levelNameOf(badge.level_id)}</td>
+                                        <td>{badge.requirement_count}</td>
+                                        <td>{badge.top_award}</td>
+                                        <td className="table-actions">
+                                            {!badge.deleted_at && (
+                                                <>
+                                                    <div className="scout-actions">
+                                                        {/* A square-pen icon for editing, as on the old screen */}
+                                                        <button
+                                                            type="button"
+                                                            className="pen-button"
+                                                            onClick={() => setEditing(badge)}
+                                                            aria-label="Edit"
+                                                            title="Edit"
+                                                        >
+                                                            <svg
+                                                                width="20"
+                                                                height="20"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                                <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+                                                            </svg>
+                                                        </button>
+                                                        {/* A trash icon for deleting */}
+                                                        <button
+                                                            type="button"
+                                                            className="trash-button"
+                                                            onClick={() => remove(badge)}
+                                                            aria-label="Delete"
+                                                            title="Delete"
+                                                        >
+                                                            <svg
+                                                                width="20"
+                                                                height="20"
+                                                                viewBox="0 0 24 24"
+                                                                fill="none"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeLinecap="round"
+                                                                strokeLinejoin="round"
+                                                                aria-hidden="true"
+                                                            >
+                                                                <path d="M3 6h18" />
+                                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                                <path d="M10 11v6" />
+                                                                <path d="M14 11v6" />
+                                                            </svg>
+                                                        </button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </td>
+                                    </tr>
+                                    {session && openBadgeId === badge.id && (
+                                        <tr>
+                                            <td colSpan={6}>
+                                                <AdminRequirements
+                                                    badgeId={badge.id}
+                                                    token={session.access_token}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                    {editing?.id === badge.id && (
+                                        <tr>
+                                            <td colSpan={6}>
+                                                <BadgeEditForm
+                                                    badge={badge}
+                                                    catalog={catalog}
+                                                    defaultLevelId={formLevelId}
+                                                    onSave={(form) => save(badge, form)}
+                                                    onCancel={() => setEditing(null)}
+                                                />
+                                            </td>
+                                        </tr>
+                                    )}
+                                </Fragment>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
         </section>
     );
 }

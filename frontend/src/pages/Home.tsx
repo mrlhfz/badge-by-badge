@@ -116,6 +116,13 @@ function ScoutHome() {
                 </div>
             </header>
 
+            {/* Shown until the Admin verifies the Scout; the wireframe's amber notice */}
+            {!me.is_verified && (
+                <p className="verify-notice" role="status">
+                    Your Admin hasn't verified your Scout registration yet.
+                </p>
+            )}
+
             {isMuda ? (
                 <div className="progress-card">
                     <p className="eyebrow">Top award</p>

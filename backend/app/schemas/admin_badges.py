@@ -49,6 +49,10 @@ class BadgeAdminOut(BaseModel):
     kind: BadgeKind
     path_row: int | None
     deleted_at: datetime | None
+    # How many requirements the badge has, not counting removed ones
+    requirement_count: int
+    # The top award of the badge's level, shown as "Counts toward"
+    top_award: str
 
 
 # One level or stream, for the Admin's dropdowns
