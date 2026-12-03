@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { ScoutProgress } from "../api/types";
 import CommentBox from "../components/CommentBox";
-import { EntryStatus, ProgressStatus } from "../enums";
+import { EntryStatus } from "../enums";
 import { authedRequest } from "../lib/api";
-import { STATUS_LABEL } from "../lib/statusLabels";
+import { STATUS_CLASS, STATUS_LABEL } from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
-
-// The colour of each badge's status tag, the same as on the Scout's own home page
-const STATUS_CLASS: Record<ProgressStatus, string> = {
-    [ProgressStatus.NotStarted]: "tag",
-    [ProgressStatus.InProgress]: "tag tag-progress",
-    [ProgressStatus.Complete]: "tag tag-done",
-};
 
 // One Scout's progress, with their entries ready to confirm
 export default function LeaderScout() {
@@ -64,6 +57,7 @@ export default function LeaderScout() {
     return (
         <section>
             <header className="home-header">
+                <Link to="/troop">← My troop</Link>
                 <h1>{progress.full_name}</h1>
             </header>
 
@@ -96,7 +90,7 @@ export default function LeaderScout() {
                         </span>
                         {/* Pending entries show the amber tag, as on the wireframe */}
                         {entry.status === EntryStatus.Pending && (
-                            <span className="tag tag-progress">Waiting</span>
+                            <span className="tag tag-progress">Waiting for you</span>
                         )}
                         {entry.note && <p>Scout's note: {entry.note}</p>}
                         <CommentBox

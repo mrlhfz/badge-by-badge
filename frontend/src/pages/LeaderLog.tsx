@@ -63,6 +63,10 @@ function LogRow({ entry }: RowProps) {
                 <span className="tag">
                     {entry.scout_name} · {entry.badge_name} · {entry.entry_date}
                 </span>
+                {/* Green tag with the day the Leader confirmed it (the date part of confirmed_at) */}
+                <span className="tag tag-done">
+                    Confirmed{entry.confirmed_at && ` ${entry.confirmed_at.slice(0, 10)}`}
+                </span>
                 {entry.note && (
                     <button
                         type="button"

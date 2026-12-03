@@ -4,17 +4,9 @@ import type { BadgeListItem, MeOut, TandaOut } from "../api/types";
 import { ProgressStatus, Role, TandaState } from "../enums";
 import { authedRequest } from "../lib/api";
 import { ROW_TITLE } from "../lib/pathRows";
-import { STATUS_LABEL } from "../lib/statusLabels";
-import VerificationIcon from "../components/VerificationIcon";
+import { STATUS_CLASS, STATUS_LABEL } from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
 import LeaderHome from "./LeaderHome";
-
-// The colour of each badge's status tag
-const STATUS_CLASS: Record<ProgressStatus, string> = {
-    [ProgressStatus.NotStarted]: "tag",
-    [ProgressStatus.InProgress]: "tag tag-progress",
-    [ProgressStatus.Complete]: "tag tag-done",
-};
 
 // Tanda card text for each state. The award itself is given outside the app.
 function tandaMessage(tanda: TandaOut): string {
@@ -102,10 +94,7 @@ function ScoutHome() {
     return (
         <section>
             <header className="home-header">
-                <div className="greeting-row">
-                    <h1>Hi, {firstName}</h1>
-                    <VerificationIcon verified={me.is_verified} />
-                </div>
+                <h1>Hi, {firstName}</h1>
                 <div className="tags">
                     {me.level_name && (
                         <span className="tag">
@@ -113,13 +102,16 @@ function ScoutHome() {
                             {me.stream_name && ` · ${me.stream_name}`}
                         </span>
                     )}
+                    {/* Amber tag until the Admin verifies the Scout, the same colour as "waiting" elsewhere */}
+                    {!me.is_verified && <span className="tag tag-progress">Waiting for verification</span>}
                 </div>
             </header>
 
             {/* Shown until the Admin verifies the Scout; the wireframe's amber notice */}
             {!me.is_verified && (
                 <p className="verify-notice" role="status">
-                    Your Admin hasn't verified your Scout registration yet.
+                    Admin hasn't verified your Scout registration yet. You can still log activities and
+                    your Leader can confirm them, but badges stay shaded until you're verified.
                 </p>
             )}
 

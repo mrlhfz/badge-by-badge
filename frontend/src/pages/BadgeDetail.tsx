@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import type { BadgeDetailOut, EntryOut, RequirementOut } from "../api/types";
 import { EntryStatus } from "../enums";
 import { ApiError } from "../api/client";
 import Chevron from "../components/Chevron";
 import { authedRequest } from "../lib/api";
+import { STATUS_CLASS, STATUS_LABEL } from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
 
 // Today's date as YYYY-MM-DD in the device's own time zone, for the date field
@@ -49,12 +50,18 @@ export default function BadgeDetail() {
     return (
         <section>
             <header className="home-header">
+                <Link to="/">← My badges</Link>
                 <h1>{badge.name}</h1>
+                <div className="tags">
+                    {/* The badge's overall status, in the same colours as the home screen */}
+                    <span className={STATUS_CLASS[badge.status]}>{STATUS_LABEL[badge.status]}</span>
+                </div>
                 <p>{badge.description}</p>
             </header>
-            {badge.requirements.map((req) => (
+            {badge.requirements.map((req, index) => (
                 <RequirementRow
                     key={req.id}
+                    number={index + 1}
                     requirement={req}
                     token={session.access_token}
                     onChanged={load}
@@ -65,13 +72,14 @@ export default function BadgeDetail() {
 }
 
 type RowProps = {
+    number: number;
     requirement: RequirementOut;
     token: string;
     onChanged: () => void;
 };
 
 // One checklist row: mark it done, or delete it while it's pending
-function RequirementRow({ requirement, token, onChanged }: RowProps) {
+function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
     const [date, setDate] = useState(today());
     const [note, setNote] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -144,7 +152,9 @@ function RequirementRow({ requirement, token, onChanged }: RowProps) {
     return (
         <div className="requirement-card">
             <div className="requirement-row">
-                <p className="requirement-text">{requirement.text}</p>
+                <p className="requirement-text">
+                    {number}. {requirement.text}
+                </p>
                 {entry?.status === EntryStatus.Pending && deleteButton}
                 {!entry && (
                     <button type="submit" form={formId} aria-label="Mark done" title="Mark done">
@@ -166,6 +176,17 @@ function RequirementRow({ requirement, token, onChanged }: RowProps) {
                     </button>
                 )}
             </div>
+            {/* Grey tag for a requirement with no entry; amber for one waiting on the Leader */}
+            {!entry && (
+                <div className="confirmed-row">
+                    <span className="tag">Not started</span>
+                </div>
+            )}
+            {entry?.status === EntryStatus.Pending && (
+                <div className="confirmed-row">
+                    <span className="tag tag-progress">Logged, waiting for Leader</span>
+                </div>
+            )}
             {entry?.status === EntryStatus.Confirmed && (
                 <div className="confirmed-row">
                     <span className="tag tag-done">Confirmed on {entry.entry_date}</span>

@@ -15,9 +15,16 @@ function sortScouts(scouts: AdminScout[]): AdminScout[] {
     );
 }
 
+// The two lists the chips switch between
+const WAITING = "waiting";
+const VERIFIED = "verified";
+
 export default function AdminScouts() {
     const { session } = useAuth();
     const [scouts, setScouts] = useState<AdminScout[] | null>(null);
+    // Which chip is on, and the search text matched against Scout names
+    const [tab, setTab] = useState(WAITING);
+    const [query, setQuery] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
 
@@ -63,39 +70,72 @@ export default function AdminScouts() {
         return <p>Loading...</p>;
     }
 
+    // The counts on the chips, and the Scouts for the chip that is on, filtered by the search text
+    const waitingCount = scouts.filter((scout) => !scout.is_verified).length;
+    const verifiedCount = scouts.length - waitingCount;
+    const search = query.trim().toLowerCase();
+    const shown = scouts.filter(
+        (scout) =>
+            scout.is_verified === (tab === VERIFIED) &&
+            scout.full_name.toLowerCase().includes(search),
+    );
+
     return (
-        <section>
+        <section className="wide-page">
             <header className="home-header">
-                <h1>Scouts</h1>
-                <div className="tags">
-                    <span className="tag">{scouts.length} Scouts</span>
-                </div>
+                <h1>Scout verification</h1>
+                <p>
+                    Confirm each Scout is officially registered with Persekutuan Pengakap Malaysia.
+                    Verified Scouts unlock their badges.
+                </p>
             </header>
-            {scouts.length === 0 && <p>No Scouts yet.</p>}
-            {scouts.length > 0 && (
+
+            {/* The chips on the left and the search box on the right, like the badge catalog */}
+            <div className="catalog-toolbar">
+                <div className="tags">
+                    <button
+                        type="button"
+                        className={tab === WAITING ? "chip chip-active" : "chip"}
+                        onClick={() => setTab(WAITING)}
+                    >
+                        Waiting ({waitingCount})
+                    </button>
+                    <button
+                        type="button"
+                        className={tab === VERIFIED ? "chip chip-active" : "chip"}
+                        onClick={() => setTab(VERIFIED)}
+                    >
+                        Verified ({verifiedCount})
+                    </button>
+                </div>
+                <input
+                    type="search"
+                    className="catalog-search"
+                    placeholder="Search by Scout"
+                    aria-label="Search by Scout"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </div>
+
+            {shown.length === 0 && <p>No Scouts match.</p>}
+            {shown.length > 0 && (
                 <div className="table-wrap">
                     <table className="data-table">
                         <thead>
                             <tr>
                                 <th scope="col">Scout</th>
-                                <th scope="col">Status</th>
-                                <th scope="col" className="table-actions">Actions</th>
+                                <th scope="col" className="table-actions">Decision</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {scouts.map((scout) => (
+                            {shown.map((scout) => (
                                 <tr key={scout.id}>
                                     <td>
                                         <div className="scout-identity">
                                             <span className="scout-name">{scout.full_name}</span>
                                             <VerificationIcon verified={scout.is_verified} />
                                         </div>
-                                    </td>
-                                    <td>
-                                        {/* Amber while waiting, green once verified */}
-                                        <span className={scout.is_verified ? "tag tag-done" : "tag tag-progress"}>
-                                            {scout.is_verified ? "Verified" : "Waiting"}
-                                        </span>
                                     </td>
                                     <td className="table-actions">
                                         <button
