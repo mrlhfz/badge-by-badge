@@ -5,10 +5,16 @@ import { authedRequest } from "../lib/api";
 type Props = {
     badgeId: string;
     token: string;
+    // Called after a requirement is added or removed, so the parent can refresh its count
+    onCountChanged?: () => void;
 };
 
 // The requirements on one badge, for the Admin to add, edit and remove
-export default function AdminRequirements({ badgeId, token }: Props) {
+export default function AdminRequirements({
+    badgeId,
+    token,
+    onCountChanged,
+}: Props) {
     const [items, setItems] = useState<AdminRequirement[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [newText, setNewText] = useState("");
@@ -47,6 +53,8 @@ export default function AdminRequirements({ badgeId, token }: Props) {
                 setNewText("");
                 setNewDetail("");
                 load();
+                // The badge's requirement count changed, so tell the parent
+                onCountChanged?.();
             })
             .catch(() => setError("That didn't work. Try again."));
     }
@@ -64,7 +72,11 @@ export default function AdminRequirements({ badgeId, token }: Props) {
         authedRequest<void>(`/admin/badges/requirements/${item.id}`, token, {
             method: "DELETE",
         })
-            .then(load)
+            .then(() => {
+                load();
+                // The badge's requirement count changed, so tell the parent
+                onCountChanged?.();
+            })
             .catch(() => setError("That didn't work. Try again."));
     }
 

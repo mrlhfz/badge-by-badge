@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, type FormEvent } from "react";
-import type { AdminBadge, Catalog, CatalogItem } from "../api/types";
+import type { AdminBadge, Catalog } from "../api/types";
 import AdminRequirements from "../components/AdminRequirements";
 import { BadgeKind } from "../enums";
 import { authedRequest } from "../lib/api";
@@ -8,11 +8,6 @@ import { useAuth } from "../lib/useAuth";
 
 // The chip that shows the badges of every level at once
 const ALL_LEVELS = "all";
-
-// The level ids to load: every level for the "All levels" chip, otherwise just the one
-function levelIdsFor(level: string, levels: CatalogItem[]): string[] {
-    return level === ALL_LEVELS ? levels.map((item) => item.id) : [level];
-}
 
 // The badge catalog: level chips and a search box above a table of badges
 export default function AdminBadges() {
@@ -53,18 +48,15 @@ export default function AdminBadges() {
         }
         // Set by the cleanup below when a newer load starts, so an older answer is thrown away
         let ignore = false;
-        Promise.all(
-            levelIdsFor(levelId, catalog.levels).map((level) =>
-                authedRequest<AdminBadge[]>(
-                    `/admin/badges?level_id=${level}`,
-                    session.access_token,
-                ),
-            ),
-        )
-            // Each level's list is one array; flat() joins them into one list
-            .then((lists) => {
+        // Leaving out level_id asks for every level's badges in one request
+        const path =
+            levelId === ALL_LEVELS
+                ? "/admin/badges"
+                : `/admin/badges?level_id=${levelId}`;
+        authedRequest<AdminBadge[]>(path, session.access_token)
+            .then((list) => {
                 if (!ignore) {
-                    setBadges(lists.flat());
+                    setBadges(list);
                 }
             })
             .catch(() => {
@@ -358,6 +350,12 @@ export default function AdminBadges() {
                                                 <AdminRequirements
                                                     badgeId={badge.id}
                                                     token={session.access_token}
+                                                    // Reload the badges so the Requirements column stays current
+                                                    onCountChanged={() =>
+                                                        setReloadKey(
+                                                            (key) => key + 1,
+                                                        )
+                                                    }
                                                 />
                                             </td>
                                         </tr>

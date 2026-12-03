@@ -5,7 +5,11 @@ import { EntryStatus, ProgressStatus } from "../enums";
 import { ApiError } from "../api/client";
 import Chevron from "../components/Chevron";
 import { authedRequest } from "../lib/api";
-import { STATUS_CLASS, STATUS_LABEL } from "../lib/statusLabels";
+import {
+    ENTRY_STATUS_CLASS,
+    STATUS_CLASS,
+    STATUS_LABEL,
+} from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
 
 // Today's date as YYYY-MM-DD in the device's own time zone, for the date field
@@ -204,14 +208,14 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
             )}
             {entry?.status === EntryStatus.Pending && (
                 <div className="confirmed-row">
-                    <span className="tag tag-progress">
+                    <span className={ENTRY_STATUS_CLASS[EntryStatus.Pending]}>
                         Logged, waiting for Leader
                     </span>
                 </div>
             )}
             {entry?.status === EntryStatus.Confirmed && (
                 <div className="confirmed-row">
-                    <span className="tag tag-done">
+                    <span className={ENTRY_STATUS_CLASS[EntryStatus.Confirmed]}>
                         Confirmed on {entry.entry_date}
                     </span>
                     {entry.note && (

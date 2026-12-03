@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { PendingEntry } from "../api/types";
 import CommentBox from "../components/CommentBox";
+import { EntryStatus } from "../enums";
 import { authedRequest } from "../lib/api";
+import { ENTRY_STATUS_CLASS } from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
 
 // Every entry waiting for the Leader's confirmation, with a Confirm button and a note box on each
@@ -77,7 +79,9 @@ export default function LeaderPending() {
                         {entry.entry_date}
                     </span>
                     {/* Every entry on this screen is still waiting, so it shows the amber tag */}
-                    <span className="tag tag-progress">Waiting for you</span>
+                    <span className={ENTRY_STATUS_CLASS[EntryStatus.Pending]}>
+                        Waiting for you
+                    </span>
                     {entry.note && <p>Scout's note: {entry.note}</p>}
                     <CommentBox
                         entryId={entry.id}

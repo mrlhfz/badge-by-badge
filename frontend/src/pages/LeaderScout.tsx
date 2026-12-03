@@ -4,7 +4,11 @@ import type { ScoutProgress } from "../api/types";
 import CommentBox from "../components/CommentBox";
 import { EntryStatus } from "../enums";
 import { authedRequest } from "../lib/api";
-import { STATUS_CLASS, STATUS_LABEL } from "../lib/statusLabels";
+import {
+    ENTRY_STATUS_CLASS,
+    STATUS_CLASS,
+    STATUS_LABEL,
+} from "../lib/statusLabels";
 import { useAuth } from "../lib/useAuth";
 
 // One Scout's progress, with their entries ready to confirm
@@ -99,7 +103,13 @@ export default function LeaderScout() {
                                     Confirm
                                 </button>
                             ) : (
-                                <span className="tag tag-done">Confirmed</span>
+                                <span
+                                    className={
+                                        ENTRY_STATUS_CLASS[EntryStatus.Confirmed]
+                                    }
+                                >
+                                    Confirmed
+                                </span>
                             )}
                         </div>
                         <span className="tag">
@@ -107,7 +117,9 @@ export default function LeaderScout() {
                         </span>
                         {/* Pending entries show the amber tag, as on the wireframe */}
                         {entry.status === EntryStatus.Pending && (
-                            <span className="tag tag-progress">
+                            <span
+                                className={ENTRY_STATUS_CLASS[EntryStatus.Pending]}
+                            >
                                 Waiting for you
                             </span>
                         )}

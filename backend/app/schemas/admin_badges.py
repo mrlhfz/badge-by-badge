@@ -36,8 +36,8 @@ class BadgeUpdate(BaseModel):
         return value
 
 
-# What the Admin API returns for a badge, including soft-deleted ones
-class BadgeAdminOut(BaseModel):
+# The badge fields that come straight from a Badge row
+class BadgeBaseOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
@@ -49,6 +49,10 @@ class BadgeAdminOut(BaseModel):
     kind: BadgeKind
     path_row: int | None
     deleted_at: datetime | None
+
+
+# What the Admin API returns for a badge, including soft-deleted ones
+class BadgeAdminOut(BadgeBaseOut):
     # How many requirements the badge has, not counting removed ones
     requirement_count: int
     # The top award of the badge's level, shown as "Counts toward"

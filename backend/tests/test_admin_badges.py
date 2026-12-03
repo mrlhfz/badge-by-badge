@@ -69,11 +69,50 @@ def test_with_counts_fills_each_badge_from_its_count():
         path_row=None,
         deleted_at=None,
     )
-    rows = with_counts([counted, uncounted], {counted.id: 3}, "Rambu Pengakap Muda")
+    rows = with_counts(
+        [counted, uncounted],
+        {counted.id: 3},
+        {counted.level_id: "Rambu Pengakap Muda"},
+    )
 
     assert rows[0].requirement_count == 3
     assert rows[1].requirement_count == 0
     assert all(row.top_award == "Rambu Pengakap Muda" for row in rows)
+
+
+# With badges from two levels, each badge gets the top award of its own level
+def test_with_counts_gives_each_badge_its_own_levels_top_award():
+    muda = SimpleNamespace(
+        id=uuid.uuid4(),
+        level_id=uuid.uuid4(),
+        stream_id=None,
+        name="Memasak",
+        description="",
+        sort_order=1,
+        kind=BadgeKind.Skill,
+        path_row=None,
+        deleted_at=None,
+    )
+    laut = SimpleNamespace(
+        id=uuid.uuid4(),
+        level_id=uuid.uuid4(),
+        stream_id=None,
+        name="Pandu Arah",
+        description="",
+        sort_order=1,
+        kind=BadgeKind.Skill,
+        path_row=None,
+        deleted_at=None,
+    )
+    awards = {
+        muda.level_id: "Rambu Pengakap Muda",
+        laut.level_id: "Rambu Pengakap Laut",
+    }
+
+    rows = with_counts([muda, laut], {}, awards)
+
+    assert rows[0].top_award == "Rambu Pengakap Muda"
+    assert rows[1].top_award == "Rambu Pengakap Laut"
 
 
 # A session stand-in for with_one_count: scalar() gives the count, get() gives the level

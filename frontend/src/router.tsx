@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router";
+import LeaderScoutRedirect from "./components/LeaderScoutRedirect";
 import RequireAuth from "./components/RequireAuth";
 import RequireRole from "./components/RequireRole";
 import { Role } from "./enums";
@@ -54,7 +55,17 @@ export const router = createBrowserRouter([
                     },
                 ],
             },
-            // Old Leader bookmarks land on the troop screen instead of a not-found page
+            // Old Leader bookmarks go to the same screen under /troop
+            {
+                path: "leader/pending",
+                element: <Navigate to="/troop/pending" replace />,
+            },
+            {
+                path: "leader/log",
+                element: <Navigate to="/troop/log" replace />,
+            },
+            { path: "leader/scouts/:scoutId", element: <LeaderScoutRedirect /> },
+            // Any other old Leader URL lands on the troop screen
             { path: "leader/*", element: <Navigate to="/troop" replace /> },
             { path: "*", element: <NotFound /> },
         ],

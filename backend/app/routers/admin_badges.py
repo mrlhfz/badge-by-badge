@@ -24,11 +24,11 @@ def get_catalog(db: Annotated[Session, Depends(get_db)]):
     return badge_service.catalog(db)
 
 
-# Admin: every badge on a level, including deleted ones
+# Admin: every badge, or just one level's badges, including deleted ones
 @router.get("", response_model=list[BadgeAdminOut])
 def list_badges(
-    level_id: Annotated[uuid.UUID, Query()],
     db: Annotated[Session, Depends(get_db)],
+    level_id: Annotated[uuid.UUID | None, Query()] = None,
 ):
     return badge_service.list_badges(db, level_id)
 

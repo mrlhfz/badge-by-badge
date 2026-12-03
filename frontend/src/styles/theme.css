@@ -275,7 +275,7 @@ select {
     font-size: 26px;
 }
 
-/* The greeting and the verification icon sit on one line; the icon is a little larger than the text */
+/* The title and the Admin tag sit on one line */
 .greeting-row {
     display: flex;
     align-items: center;
@@ -284,11 +284,6 @@ select {
 
 .greeting-row h1 {
     margin: 0;
-}
-
-.greeting-row .verification-icon {
-    width: 30px;
-    height: 30px;
 }
 
 /* Small tags: the level, the verification state and each badge's status */
@@ -500,16 +495,6 @@ a.badge-card:hover {
     gap: 8px;
 }
 
-/* The circle-plus icon for adding: a larger green outline with no border or background */
-.add-button {
-    flex: 0 0 auto;
-    display: inline-flex;
-    padding: 2px;
-    border: 0;
-    background: transparent;
-    color: var(--primary);
-}
-
 /* The square-pen icon for editing: a green icon with no border, the same size as the trash icon */
 .pen-button {
     flex: 0 0 auto;
@@ -557,43 +542,7 @@ a.badge-card:hover {
     line-height: 0;
 }
 
-/* The Admin catalog header: the level dropdown and the Verify Scouts link sit on one row */
-.header-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
-/* On a phone the Level dropdown takes the full row, with its label above it */
-@media (max-width: 719px) {
-    .header-row label {
-        display: flex;
-        flex: 1 1 200px;
-        flex-direction: column;
-        gap: 4px;
-        font-weight: 600;
-    }
-
-    .header-row select {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* The add button sits on the dropdown's row, lined up with the dropdown's bottom edge */
-    .header-row {
-        align-items: flex-end;
-    }
-}
-
-/* The link and the count keep their size and sit side by side */
-.header-row .outline-button,
-.header-row .tag {
-    flex: 0 0 auto;
-}
-
-/* A text-only button, for the quieter actions such as Requirements */
+/* A text-only button, for the quieter actions such as Back to sign in */
 .link-button {
     padding: 8px 4px;
     border: 0;
@@ -602,36 +551,7 @@ a.badge-card:hover {
     text-decoration: underline;
 }
 
-/* On a phone a badge's buttons take a full row under its name: Requirements on the left,
-   and the pen and trash icons grouped together on the right */
-@media (max-width: 719px) {
-    .badge-admin-row .scout-actions {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 12px;
-    }
-
-    /* The pen moves to the right edge, and the trash icon sits just after it */
-    .badge-admin-row .pen-button {
-        margin-left: auto;
-    }
-
-    /* The name sits on the left of the line and its tags are pushed to the right end */
-    .badge-admin-row > div:first-child {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        width: 100%;
-    }
-
-    .badge-admin-row .tags {
-        margin: 0;
-    }
-}
-
-/* Outlined buttons and links, such as Edit, Cancel and Verify Scouts */
+/* Outlined buttons and links, such as Cancel and View */
 .outline-button {
     display: inline-block;
     padding: 8px 14px;
