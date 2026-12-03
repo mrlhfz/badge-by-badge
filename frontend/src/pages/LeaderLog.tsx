@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { LeaderLogEntry } from "../api/types";
 import Chevron from "../components/Chevron";
 import { authedRequest } from "../lib/api";
+import { localDate } from "../lib/localDate";
 import { useAuth } from "../lib/useAuth";
 
 // The entries this Leader confirmed, newest first; read-only
@@ -63,9 +64,9 @@ function LogRow({ entry }: RowProps) {
                 <span className="tag">
                     {entry.scout_name} · {entry.badge_name} · {entry.entry_date}
                 </span>
-                {/* Green tag with the day the Leader confirmed it (the date part of confirmed_at) */}
+                {/* Green tag with the day the Leader confirmed it, in the Leader's local time */}
                 <span className="tag tag-done">
-                    Confirmed{entry.confirmed_at && ` ${entry.confirmed_at.slice(0, 10)}`}
+                    Confirmed{entry.confirmed_at && ` ${localDate(entry.confirmed_at)}`}
                 </span>
                 {entry.note && (
                     <button

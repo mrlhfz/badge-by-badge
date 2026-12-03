@@ -83,6 +83,10 @@ spec on purpose, one at a time.
   stream requires. `bbb-admin-badge-form.png` has no field for this.
 - **Stream-specific requirements are not in the badge form.** The spec says the Admin manages general and
   stream-specific requirements. The requirement list has one column and no stream choice.
+- **Troop screen shows more than the app has.** The Leader troop wireframe has two more stat cards ("Logs waiting
+  for your confirmation", "Waiting for Admin verification") and "All levels" and "All statuses" filters. The
+  troop endpoint returns only names, so the app shows the Scout count and a name search. Add the cards and
+  filters when the endpoint returns that data.
 - **Leader name on Admin verification.** The verification table shows the Leader for each Scout, which matches the
   spec. It does not show the Scout's stream. Add it if the Admin needs it to check the official list.
 

@@ -1,8 +1,9 @@
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import type { AdminBadge, Catalog, CatalogItem } from "../api/types";
 import AdminRequirements from "../components/AdminRequirements";
 import { BadgeKind } from "../enums";
 import { authedRequest } from "../lib/api";
+import { filterBadges } from "../lib/filters";
 import { useAuth } from "../lib/useAuth";
 
 // The chip that shows the badges of every level at once
@@ -24,25 +25,15 @@ export default function AdminBadges() {
     const [openBadgeId, setOpenBadgeId] = useState<string | null>(null);
     // Whether the form for a new badge is open
     const [creating, setCreating] = useState(false);
+    // Goes up after a save or delete, so the badges load again for the same level
+    const [reloadKey, setReloadKey] = useState(0);
     // The search text, matched against badge names
     const [query, setQuery] = useState("");
     // Page-level error for loading failures; actionError for a save or delete that failed
     const [error, setError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
 
-    // Load the badges for each level in the list, using the current session token
-    const loadBadges = useCallback((token: string, levelIds: string[]) => {
-        Promise.all(
-            levelIds.map((level) =>
-                authedRequest<AdminBadge[]>(`/admin/badges?level_id=${level}`, token),
-            ),
-        )
-            // Each level's list is one array; flat() joins them into one list
-            .then((lists) => setBadges(lists.flat()))
-            .catch(() => setError("Could not load badges"));
-    }, []);
-
-    // Load the levels and streams, then the first level's badges
+    // Load the levels and streams, and pick the first level
     useEffect(() => {
         if (!session) {
             return;
@@ -50,23 +41,47 @@ export default function AdminBadges() {
         authedRequest<Catalog>("/admin/badges/catalog", session.access_token)
             .then((loaded) => {
                 setCatalog(loaded);
-                const first = loaded.levels[0]?.id ?? "";
-                setLevelId(first);
-                if (first) {
-                    loadBadges(session.access_token, [first]);
-                }
+                setLevelId(loaded.levels[0]?.id ?? "");
             })
             .catch(() => setError("Could not load levels"));
-    }, [session, loadBadges]);
+    }, [session]);
 
-    // Switching level loads that level's badges
+    // Load the badges whenever the level changes, or reloadKey goes up after a save or delete
+    useEffect(() => {
+        if (!session || !catalog || !levelId) {
+            return;
+        }
+        // Set by the cleanup below when a newer load starts, so an older answer is thrown away
+        let ignore = false;
+        Promise.all(
+            levelIdsFor(levelId, catalog.levels).map((level) =>
+                authedRequest<AdminBadge[]>(
+                    `/admin/badges?level_id=${level}`,
+                    session.access_token,
+                ),
+            ),
+        )
+            // Each level's list is one array; flat() joins them into one list
+            .then((lists) => {
+                if (!ignore) {
+                    setBadges(lists.flat());
+                }
+            })
+            .catch(() => {
+                if (!ignore) {
+                    setError("Could not load badges");
+                }
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [session, catalog, levelId, reloadKey]);
+
+    // Switching level closes any open panel; the effect above loads that level's badges
     function changeLevel(level: string) {
         setLevelId(level);
         setEditing(null);
         setOpenBadgeId(null);
-        if (session && catalog) {
-            loadBadges(session.access_token, levelIdsFor(level, catalog.levels));
-        }
     }
 
     // Run an API call, then reload the level; show a message if it fails
@@ -76,9 +91,8 @@ export default function AdminBadges() {
             await call();
             setEditing(null);
             setCreating(false);
-            if (session && catalog) {
-                loadBadges(session.access_token, levelIdsFor(levelId, catalog.levels));
-            }
+            // Going up by one makes the loading effect run again
+            setReloadKey((key) => key + 1);
         } catch {
             // Keep the list on screen, and show the message above it
             setActionError("That didn't work. Check the details and try again.");
@@ -129,12 +143,8 @@ export default function AdminBadges() {
         return <p>Loading...</p>;
     }
 
-    // The badges whose name contains the search text, ignoring case
-    const search = query.trim().toLowerCase();
-    // Matching badges, with deleted ones last; the sort keeps the server's order within each group
-    const shown = badges
-        .filter((badge) => badge.name.toLowerCase().includes(search))
-        .sort((a, b) => Number(!!a.deleted_at) - Number(!!b.deleted_at));
+    // Badges matching the search text, with deleted ones last
+    const shown = filterBadges(badges, query);
     // The name of a badge's level, for the Level column
     function levelNameOf(id: string): string {
         return catalog?.levels.find((level) => level.id === id)?.name ?? "";
@@ -261,7 +271,6 @@ export default function AdminBadges() {
                                         <td>{badge.top_award}</td>
                                         <td className="table-actions">
                                             {!badge.deleted_at && (
-                                                <>
                                                     <div className="scout-actions">
                                                         {/* A square-pen icon for editing, as on the old screen */}
                                                         <button
@@ -313,7 +322,6 @@ export default function AdminBadges() {
                                                             </svg>
                                                         </button>
                                                     </div>
-                                                </>
                                             )}
                                         </td>
                                     </tr>

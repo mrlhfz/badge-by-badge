@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import type { BadgeDetailOut, EntryOut, RequirementOut } from "../api/types";
-import { EntryStatus } from "../enums";
+import { EntryStatus, ProgressStatus } from "../enums";
 import { ApiError } from "../api/client";
 import Chevron from "../components/Chevron";
 import { authedRequest } from "../lib/api";
@@ -179,7 +179,9 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
             {/* Grey tag for a requirement with no entry; amber for one waiting on the Leader */}
             {!entry && (
                 <div className="confirmed-row">
-                    <span className="tag">Not started</span>
+                    <span className={STATUS_CLASS[ProgressStatus.NotStarted]}>
+                        {STATUS_LABEL[ProgressStatus.NotStarted]}
+                    </span>
                 </div>
             )}
             {entry?.status === EntryStatus.Pending && (

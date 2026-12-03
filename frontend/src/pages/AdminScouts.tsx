@@ -3,6 +3,7 @@ import type { AdminScout } from "../api/types";
 import VerificationIcon from "../components/VerificationIcon";
 import { VerificationAction } from "../enums";
 import { authedRequest } from "../lib/api";
+import { filterScouts } from "../lib/filters";
 import { useAuth } from "../lib/useAuth";
 
 // The Admin's list of Scouts, with a button to verify or unverify each one
@@ -15,15 +16,11 @@ function sortScouts(scouts: AdminScout[]): AdminScout[] {
     );
 }
 
-// The two lists the chips switch between
-const WAITING = "waiting";
-const VERIFIED = "verified";
-
 export default function AdminScouts() {
     const { session } = useAuth();
     const [scouts, setScouts] = useState<AdminScout[] | null>(null);
-    // Which chip is on, and the search text matched against Scout names
-    const [tab, setTab] = useState(WAITING);
+    // Which chip is on (false = Waiting, true = Verified), and the search text matched against Scout names
+    const [showVerified, setShowVerified] = useState(false);
     const [query, setQuery] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
@@ -73,12 +70,7 @@ export default function AdminScouts() {
     // The counts on the chips, and the Scouts for the chip that is on, filtered by the search text
     const waitingCount = scouts.filter((scout) => !scout.is_verified).length;
     const verifiedCount = scouts.length - waitingCount;
-    const search = query.trim().toLowerCase();
-    const shown = scouts.filter(
-        (scout) =>
-            scout.is_verified === (tab === VERIFIED) &&
-            scout.full_name.toLowerCase().includes(search),
-    );
+    const shown = filterScouts(scouts, showVerified, query);
 
     return (
         <section className="wide-page">
@@ -95,15 +87,15 @@ export default function AdminScouts() {
                 <div className="tags">
                     <button
                         type="button"
-                        className={tab === WAITING ? "chip chip-active" : "chip"}
-                        onClick={() => setTab(WAITING)}
+                        className={showVerified ? "chip" : "chip chip-active"}
+                        onClick={() => setShowVerified(false)}
                     >
                         Waiting ({waitingCount})
                     </button>
                     <button
                         type="button"
-                        className={tab === VERIFIED ? "chip chip-active" : "chip"}
-                        onClick={() => setTab(VERIFIED)}
+                        className={showVerified ? "chip chip-active" : "chip"}
+                        onClick={() => setShowVerified(true)}
                     >
                         Verified ({verifiedCount})
                     </button>

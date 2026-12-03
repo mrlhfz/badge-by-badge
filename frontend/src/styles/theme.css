@@ -8,6 +8,7 @@
     --primary-soft: #e4f0e8;
     --accent: #e0b043;
     --accent-soft: #fbf1d6;
+    --accent-text: #6b4e00;
     --danger: #b3202a;
     --danger-soft: #f8e1e2;
 
@@ -88,7 +89,7 @@ nav h1.brand {
     gap: 8px;
 }
 
-/* The icon is white, like the title, because the top bar is the green background */
+/* The icon takes the title's colour (currentColor), so it shows white on the green top bar */
 .brand-icon {
     flex-shrink: 0;
 }
@@ -311,7 +312,7 @@ select {
 .tag-progress {
     border-color: var(--accent);
     background: var(--accent-soft);
-    color: #6b4e00;
+    color: var(--accent-text);
 }
 
 .tag-warn {
@@ -818,7 +819,7 @@ a.badge-card:hover {
     background: var(--accent-soft);
     border: 1px solid var(--accent);
     border-radius: var(--radius);
-    color: #6b4e00;
+    color: var(--accent-text);
 }
 
 /* ---- Badge catalog ---- */
@@ -836,7 +837,7 @@ a.badge-card:hover {
     margin: 0;
 }
 
-/* The level chips on the left and the search box on the right; they wrap on a phone */
+/* The controls above a table (chips or a dropdown on the left, the search box on the right); they wrap on a phone */
 .catalog-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -852,7 +853,7 @@ a.badge-card:hover {
     min-width: 180px;
 }
 
-/* A level chip: an outline pill, filled green when it is the level on screen */
+/* A filter chip (Waiting / Verified): an outline pill, filled green when it is the one on screen */
 .chip {
     padding: 2px 10px;
     border: 1px solid var(--primary);
@@ -868,7 +869,7 @@ a.badge-card:hover {
     font-weight: 600;
 }
 
-/* The search box holds the search icon button, and the input when it is open */
+/* The search box wraps the input, which is always shown, and the search icon drawn over its right end */
 .search-box {
     position: relative;
     flex: 0 0 auto;

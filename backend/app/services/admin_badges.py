@@ -89,11 +89,12 @@ def list_badges(db: Session, level_id: uuid.UUID) -> list[BadgeAdminOut]:
         # Path order first, so the list follows the order Scouts complete it; off-path badges go last
         .order_by(Badge.path_row.nulls_last(), Badge.sort_order)
     ).all()
-    # One query counts the live requirements of every badge on the level
+    # One query counts the live requirements of the badges on this level only
     counts = dict(
         db.execute(
             select(Requirement.badge_id, func.count(Requirement.id))
-            .where(Requirement.deleted_at.is_(None))
+            .join(Badge, Badge.id == Requirement.badge_id)
+            .where(Badge.level_id == level_id, Requirement.deleted_at.is_(None))
             .group_by(Requirement.badge_id)
         ).all()
     )
