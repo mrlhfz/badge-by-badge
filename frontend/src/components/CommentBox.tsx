@@ -12,7 +12,13 @@ type Props = {
 };
 
 // The Leader's notes on one entry, and a box to add another while the entry is pending
-export default function CommentBox({ entryId, token, comments, canComment, onChanged }: Props) {
+export default function CommentBox({
+    entryId,
+    token,
+    comments,
+    canComment,
+    onChanged,
+}: Props) {
     const [draft, setDraft] = useState("");
     const [error, setError] = useState<string | null>(null);
 

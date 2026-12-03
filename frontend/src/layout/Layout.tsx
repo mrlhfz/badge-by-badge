@@ -76,9 +76,16 @@ export default function Layout() {
                             )}
                         </svg>
                     </button>
-                    <div className={menuOpen ? "nav-links nav-links-open" : "nav-links"}>
+                    <div
+                        className={
+                            menuOpen ? "nav-links nav-links-open" : "nav-links"
+                        }
+                    >
                         {/* Admins have their own home; Scouts and Leaders use the main one */}
-                        <NavLink to={role === Role.Admin ? "/admin" : "/"} onClick={closeMenu}>
+                        <NavLink
+                            to={role === Role.Admin ? "/admin" : "/"}
+                            onClick={closeMenu}
+                        >
                             Home
                         </NavLink>
                         {role === Role.Admin && (

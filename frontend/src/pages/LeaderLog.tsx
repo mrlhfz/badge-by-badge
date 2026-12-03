@@ -41,7 +41,9 @@ export default function LeaderLog() {
                 </div>
             </header>
 
-            {entries.length === 0 && <p>You haven't confirmed any entries yet.</p>}
+            {entries.length === 0 && (
+                <p>You haven't confirmed any entries yet.</p>
+            )}
             {entries.map((entry) => (
                 <LogRow key={entry.id} entry={entry} />
             ))}
@@ -66,7 +68,8 @@ function LogRow({ entry }: RowProps) {
                 </span>
                 {/* Green tag with the day the Leader confirmed it, in the Leader's local time */}
                 <span className="tag tag-done">
-                    Confirmed{entry.confirmed_at && ` ${localDate(entry.confirmed_at)}`}
+                    Confirmed
+                    {entry.confirmed_at && ` ${localDate(entry.confirmed_at)}`}
                 </span>
                 {entry.note && (
                     <button

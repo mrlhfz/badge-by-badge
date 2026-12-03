@@ -16,7 +16,10 @@ export default function AdminRequirements({ badgeId, token }: Props) {
 
     // Fetch the list again after each change, so the screen stays current
     const load = useCallback(() => {
-        authedRequest<AdminRequirement[]>(`/admin/badges/${badgeId}/requirements`, token)
+        authedRequest<AdminRequirement[]>(
+            `/admin/badges/${badgeId}/requirements`,
+            token,
+        )
             .then(setItems)
             .catch(() => setError("Could not load requirements"));
     }, [badgeId, token]);
@@ -29,10 +32,17 @@ export default function AdminRequirements({ badgeId, token }: Props) {
     function add(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setError(null);
-        authedRequest<AdminRequirement>(`/admin/badges/${badgeId}/requirements`, token, {
-            method: "POST",
-            body: JSON.stringify({ text: newText, detail: newDetail || null }),
-        })
+        authedRequest<AdminRequirement>(
+            `/admin/badges/${badgeId}/requirements`,
+            token,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    text: newText,
+                    detail: newDetail || null,
+                }),
+            },
+        )
             .then(() => {
                 setNewText("");
                 setNewDetail("");
@@ -43,7 +53,11 @@ export default function AdminRequirements({ badgeId, token }: Props) {
 
     // Remove a requirement from Scouts' checklists; its entries are kept
     function remove(item: AdminRequirement) {
-        if (!window.confirm(`Remove "${item.text}"? Scouts will no longer see it.`)) {
+        if (
+            !window.confirm(
+                `Remove "${item.text}"? Scouts will no longer see it.`,
+            )
+        ) {
             return;
         }
         setError(null);
@@ -118,10 +132,14 @@ function RequirementItem({ item, token, onChanged, onRemove }: ItemProps) {
     function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setError(null);
-        authedRequest<AdminRequirement>(`/admin/badges/requirements/${item.id}`, token, {
-            method: "PATCH",
-            body: JSON.stringify({ text, detail: detail || null }),
-        })
+        authedRequest<AdminRequirement>(
+            `/admin/badges/requirements/${item.id}`,
+            token,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ text, detail: detail || null }),
+            },
+        )
             .then(() => {
                 setEditing(false);
                 onChanged();
@@ -165,61 +183,61 @@ function RequirementItem({ item, token, onChanged, onRemove }: ItemProps) {
         <li>
             <div className="requirement-row">
                 <span className="badge-name">{item.text}</span>
-            {item.deleted_at ? (
-                <span className="tag tag-locked">Removed</span>
-            ) : (
-                <div className="scout-actions">
-                    <button
-                        type="button"
-                        className="pen-button"
-                        onClick={startEditing}
-                        aria-label="Edit"
-                        title="Edit"
-                    >
-                        {/* A square-pen icon, using the same shapes as the Lucide icon */}
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
+                {item.deleted_at ? (
+                    <span className="tag tag-locked">Removed</span>
+                ) : (
+                    <div className="scout-actions">
+                        <button
+                            type="button"
+                            className="pen-button"
+                            onClick={startEditing}
+                            aria-label="Edit"
+                            title="Edit"
                         >
-                            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                            <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
-                        </svg>
-                    </button>
-                    <button
-                        type="button"
-                        className="trash-button"
-                        onClick={onRemove}
-                        aria-label="Remove"
-                        title="Remove"
-                    >
-                        {/* A trash icon, using the same shapes as the Lucide icon */}
-                        <svg
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
+                            {/* A square-pen icon, using the same shapes as the Lucide icon */}
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            className="trash-button"
+                            onClick={onRemove}
+                            aria-label="Remove"
+                            title="Remove"
                         >
-                            <path d="M3 6h18" />
-                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                            <path d="M10 11v6" />
-                            <path d="M14 11v6" />
-                        </svg>
-                    </button>
-                </div>
-            )}
+                            {/* A trash icon, using the same shapes as the Lucide icon */}
+                            <svg
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 6h18" />
+                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                <path d="M10 11v6" />
+                                <path d="M14 11v6" />
+                            </svg>
+                        </button>
+                    </div>
+                )}
             </div>
             {item.detail && <p>{item.detail}</p>}
         </li>

@@ -48,7 +48,8 @@ export const ProgressStatus = {
     Complete: "complete",
 } as const;
 
-export type ProgressStatus = (typeof ProgressStatus)[keyof typeof ProgressStatus];
+export type ProgressStatus =
+    (typeof ProgressStatus)[keyof typeof ProgressStatus];
 
 export const TandaState = {
     NotYet: "not_yet",

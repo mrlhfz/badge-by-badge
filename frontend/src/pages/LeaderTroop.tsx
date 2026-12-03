@@ -18,7 +18,10 @@ export default function LeaderTroop() {
         if (!session) {
             return;
         }
-        authedRequest<LeaderScout[]>("/leader/troop/scouts", session.access_token)
+        authedRequest<LeaderScout[]>(
+            "/leader/troop/scouts",
+            session.access_token,
+        )
             .then(setScouts)
             .catch(() => setError("Could not load your troop"));
     }, [session]);
@@ -69,7 +72,9 @@ export default function LeaderTroop() {
                         <thead>
                             <tr>
                                 <th scope="col">Scout</th>
-                                <th scope="col" className="table-actions">Actions</th>
+                                <th scope="col" className="table-actions">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -77,7 +82,10 @@ export default function LeaderTroop() {
                                 <tr key={scout.id}>
                                     <td>{scout.full_name}</td>
                                     <td className="table-actions">
-                                        <Link to={`/troop/scouts/${scout.id}`} className="outline-button">
+                                        <Link
+                                            to={`/troop/scouts/${scout.id}`}
+                                            className="outline-button"
+                                        >
                                             View
                                         </Link>
                                     </td>

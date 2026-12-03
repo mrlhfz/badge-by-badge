@@ -16,7 +16,10 @@ export default function LeaderPending() {
         if (!session) {
             return;
         }
-        authedRequest<PendingEntry[]>("/leader/entries/pending", session.access_token)
+        authedRequest<PendingEntry[]>(
+            "/leader/entries/pending",
+            session.access_token,
+        )
             .then(setEntries)
             .catch(() => setError("Could not load the entries"));
     }, [session]);
@@ -31,9 +34,13 @@ export default function LeaderPending() {
             return;
         }
         setActionError(null);
-        authedRequest<unknown>(`/entries/${entryId}/confirm`, session.access_token, {
-            method: "POST",
-        })
+        authedRequest<unknown>(
+            `/entries/${entryId}/confirm`,
+            session.access_token,
+            {
+                method: "POST",
+            },
+        )
             .then(load)
             .catch(() => setActionError("That didn't work. Try again."));
     }
@@ -58,13 +65,16 @@ export default function LeaderPending() {
             {entries.map((entry) => (
                 <div className="requirement-card" key={entry.id}>
                     <div className="requirement-row">
-                        <p className="requirement-text">{entry.requirement_text}</p>
+                        <p className="requirement-text">
+                            {entry.requirement_text}
+                        </p>
                         <button type="button" onClick={() => confirm(entry.id)}>
                             Confirm
                         </button>
                     </div>
                     <span className="tag">
-                        {entry.scout_name} · {entry.badge_name} · {entry.entry_date}
+                        {entry.scout_name} · {entry.badge_name} ·{" "}
+                        {entry.entry_date}
                     </span>
                     {/* Every entry on this screen is still waiting, so it shows the amber tag */}
                     <span className="tag tag-progress">Waiting for you</span>

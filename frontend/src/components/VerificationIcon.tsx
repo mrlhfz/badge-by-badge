@@ -7,7 +7,9 @@ export default function VerificationIcon({ verified }: Props) {
     const label = verified ? "Verified" : "Waiting for verification";
     return (
         <svg
-            className={verified ? "verification-icon verified" : "verification-icon"}
+            className={
+                verified ? "verification-icon verified" : "verification-icon"
+            }
             width="20"
             height="20"
             viewBox="0 0 24 24"

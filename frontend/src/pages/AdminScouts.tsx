@@ -77,8 +77,8 @@ export default function AdminScouts() {
             <header className="home-header">
                 <h1>Scout verification</h1>
                 <p>
-                    Confirm each Scout is officially registered with Persekutuan Pengakap Malaysia.
-                    Verified Scouts unlock their badges.
+                    Confirm each Scout is officially registered with Persekutuan
+                    Pengakap Malaysia. Verified Scouts unlock their badges.
                 </p>
             </header>
 
@@ -117,7 +117,9 @@ export default function AdminScouts() {
                         <thead>
                             <tr>
                                 <th scope="col">Scout</th>
-                                <th scope="col" className="table-actions">Decision</th>
+                                <th scope="col" className="table-actions">
+                                    Decision
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -125,17 +127,27 @@ export default function AdminScouts() {
                                 <tr key={scout.id}>
                                     <td>
                                         <div className="scout-identity">
-                                            <span className="scout-name">{scout.full_name}</span>
-                                            <VerificationIcon verified={scout.is_verified} />
+                                            <span className="scout-name">
+                                                {scout.full_name}
+                                            </span>
+                                            <VerificationIcon
+                                                verified={scout.is_verified}
+                                            />
                                         </div>
                                     </td>
                                     <td className="table-actions">
                                         <button
                                             type="button"
-                                            className={scout.is_verified ? "delete-button" : undefined}
+                                            className={
+                                                scout.is_verified
+                                                    ? "delete-button"
+                                                    : undefined
+                                            }
                                             onClick={() => change(scout)}
                                         >
-                                            {scout.is_verified ? "Unverify" : "Verify"}
+                                            {scout.is_verified
+                                                ? "Unverify"
+                                                : "Verify"}
                                         </button>
                                     </td>
                                 </tr>

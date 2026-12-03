@@ -24,12 +24,17 @@ export default function BadgeDetail() {
         if (!session || !badgeId) {
             return;
         }
-        authedRequest<BadgeDetailOut>(`/badges/${badgeId}`, session.access_token)
+        authedRequest<BadgeDetailOut>(
+            `/badges/${badgeId}`,
+            session.access_token,
+        )
             .then(setBadge)
             .catch((err: unknown) => {
                 // A 403 means the badge is locked; anything else is a general failure
                 if (err instanceof ApiError && err.status === 403) {
-                    setError("Finish the earlier rows before opening this badge");
+                    setError(
+                        "Finish the earlier rows before opening this badge",
+                    );
                 } else {
                     setError("Could not load this badge");
                 }
@@ -54,7 +59,9 @@ export default function BadgeDetail() {
                 <h1>{badge.name}</h1>
                 <div className="tags">
                     {/* The badge's overall status, in the same colours as the home screen */}
-                    <span className={STATUS_CLASS[badge.status]}>{STATUS_LABEL[badge.status]}</span>
+                    <span className={STATUS_CLASS[badge.status]}>
+                        {STATUS_LABEL[badge.status]}
+                    </span>
                 </div>
                 <p>{badge.description}</p>
             </header>
@@ -127,7 +134,13 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
 
     // Delete for a pending entry; it always sits beside the title, so it stays in the same place on a phone
     const deleteButton = (
-        <button type="button" className="trash-button" onClick={remove} aria-label="Delete" title="Delete">
+        <button
+            type="button"
+            className="trash-button"
+            onClick={remove}
+            aria-label="Delete"
+            title="Delete"
+        >
             {/* A trash icon, using the same shapes as the Lucide icon */}
             <svg
                 width="20"
@@ -157,7 +170,12 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
                 </p>
                 {entry?.status === EntryStatus.Pending && deleteButton}
                 {!entry && (
-                    <button type="submit" form={formId} aria-label="Mark done" title="Mark done">
+                    <button
+                        type="submit"
+                        form={formId}
+                        aria-label="Mark done"
+                        title="Mark done"
+                    >
                         {/* A send-horizontal icon, using the same shape as the Lucide icon */}
                         <svg
                             width="18"
@@ -186,12 +204,16 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
             )}
             {entry?.status === EntryStatus.Pending && (
                 <div className="confirmed-row">
-                    <span className="tag tag-progress">Logged, waiting for Leader</span>
+                    <span className="tag tag-progress">
+                        Logged, waiting for Leader
+                    </span>
                 </div>
             )}
             {entry?.status === EntryStatus.Confirmed && (
                 <div className="confirmed-row">
-                    <span className="tag tag-done">Confirmed on {entry.entry_date}</span>
+                    <span className="tag tag-done">
+                        Confirmed on {entry.entry_date}
+                    </span>
                     {entry.note && (
                         <button
                             type="button"
@@ -209,11 +231,12 @@ function RequirementRow({ number, requirement, token, onChanged }: RowProps) {
                     )}
                 </div>
             )}
-            {entry?.note && (entry.status === EntryStatus.Pending || showNote) && (
-                <div className="requirement-row">
-                    <p>{entry.note}</p>
-                </div>
-            )}
+            {entry?.note &&
+                (entry.status === EntryStatus.Pending || showNote) && (
+                    <div className="requirement-row">
+                        <p>{entry.note}</p>
+                    </div>
+                )}
             {requirement.comments.map((comment) => (
                 <p key={comment.id} className="tag tag-progress">
                     Leader's note: {comment.body}

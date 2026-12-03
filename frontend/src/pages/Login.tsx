@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import {
+    useEffect,
+    useRef,
+    useState,
+    type FormEvent,
+    type RefObject,
+} from "react";
 import { Navigate } from "react-router";
 import { Role } from "../enums";
 import { useAuth } from "../lib/useAuth";
@@ -121,15 +127,19 @@ function WelcomePanel({
                 Track every badge in one place
             </h2>
             <p>
-                Leaders award badges, Admins verify them, and you can see exactly
-                what is left on your path.
+                Leaders award badges, Admins verify them, and you can see
+                exactly what is left on your path.
             </p>
             <ol className="welcome-steps">
                 <li>Mark a requirement done with the date and a note.</li>
                 <li>Your Leader confirms it.</li>
                 <li>An Admin verifies your progress.</li>
             </ol>
-            <button type="button" className="link-button back-button" onClick={onBack}>
+            <button
+                type="button"
+                className="link-button back-button"
+                onClick={onBack}
+            >
                 Back to sign in
             </button>
         </aside>
@@ -167,7 +177,9 @@ export default function Login() {
     return (
         <div className="login-page">
             {/* The form comes first, so it stays first on a phone */}
-            <div className={showHelp ? "login-layout show-help" : "login-layout"}>
+            <div
+                className={showHelp ? "login-layout show-help" : "login-layout"}
+            >
                 <LoginForm
                     onHelp={() => setShowHelp(true)}
                     helpButtonRef={helpButtonRef}

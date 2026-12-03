@@ -21,7 +21,10 @@ export default function LeaderScout() {
         if (!session || !scoutId) {
             return;
         }
-        authedRequest<ScoutProgress>(`/leader/scouts/${scoutId}/progress`, session.access_token)
+        authedRequest<ScoutProgress>(
+            `/leader/scouts/${scoutId}/progress`,
+            session.access_token,
+        )
             .then(setProgress)
             .catch(() => setError("Could not load this Scout's progress"));
     }, [session, scoutId]);
@@ -36,11 +39,17 @@ export default function LeaderScout() {
             return;
         }
         setActionError(null);
-        authedRequest<unknown>(`/entries/${entryId}/confirm`, session.access_token, {
-            method: "POST",
-        })
+        authedRequest<unknown>(
+            `/entries/${entryId}/confirm`,
+            session.access_token,
+            {
+                method: "POST",
+            },
+        )
             .then(load)
-            .catch(() => setActionError("That entry could not be confirmed. Try again."));
+            .catch(() =>
+                setActionError("That entry could not be confirmed. Try again."),
+            );
     }
 
     if (error) {
@@ -63,7 +72,10 @@ export default function LeaderScout() {
 
             <div className="progress-card">
                 <p className="eyebrow">Progress</p>
-                <progress value={progress.complete} max={Math.max(progress.total, 1)} />
+                <progress
+                    value={progress.complete}
+                    max={Math.max(progress.total, 1)}
+                />
                 <p>
                     {progress.complete} of {progress.total} badges · {percent}%
                 </p>
@@ -76,9 +88,14 @@ export default function LeaderScout() {
                 {progress.entries.map((entry) => (
                     <div key={entry.id} className="requirement-card">
                         <div className="requirement-row">
-                            <p className="requirement-text">{entry.requirement_text}</p>
+                            <p className="requirement-text">
+                                {entry.requirement_text}
+                            </p>
                             {entry.status === EntryStatus.Pending ? (
-                                <button type="button" onClick={() => confirm(entry.id)}>
+                                <button
+                                    type="button"
+                                    onClick={() => confirm(entry.id)}
+                                >
                                     Confirm
                                 </button>
                             ) : (
@@ -90,7 +107,9 @@ export default function LeaderScout() {
                         </span>
                         {/* Pending entries show the amber tag, as on the wireframe */}
                         {entry.status === EntryStatus.Pending && (
-                            <span className="tag tag-progress">Waiting for you</span>
+                            <span className="tag tag-progress">
+                                Waiting for you
+                            </span>
                         )}
                         {entry.note && <p>Scout's note: {entry.note}</p>}
                         <CommentBox

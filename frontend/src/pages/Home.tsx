@@ -24,7 +24,11 @@ function renderBadge(badge: BadgeListItem) {
     if (badge.locked) {
         // Locked badges are faded and can't be opened yet
         return (
-            <div key={badge.id} className="badge-card badge-card-locked" aria-disabled="true">
+            <div
+                key={badge.id}
+                className="badge-card badge-card-locked"
+                aria-disabled="true"
+            >
                 <div className="badge-image" aria-hidden="true" />
                 <span className="badge-name">{badge.name}</span>
                 <span className="tag tag-locked">Locked</span>
@@ -35,7 +39,9 @@ function renderBadge(badge: BadgeListItem) {
         <Link key={badge.id} to={`/badges/${badge.id}`} className="badge-card">
             <div className="badge-image" aria-hidden="true" />
             <span className="badge-name">{badge.name}</span>
-            <span className={STATUS_CLASS[badge.status]}>{STATUS_LABEL[badge.status]}</span>
+            <span className={STATUS_CLASS[badge.status]}>
+                {STATUS_LABEL[badge.status]}
+            </span>
         </Link>
     );
 }
@@ -78,9 +84,15 @@ function ScoutHome() {
 
     // The Muda level has a path and the Tanda; other levels show all their badges
     const isMuda = me.level_name === "Pengakap Muda";
-    const countable = isMuda ? badges.filter((badge) => badge.row !== null) : badges;
-    const done = countable.filter((badge) => badge.status === ProgressStatus.Complete).length;
-    const percent = countable.length ? Math.round((done / countable.length) * 100) : 0;
+    const countable = isMuda
+        ? badges.filter((badge) => badge.row !== null)
+        : badges;
+    const done = countable.filter(
+        (badge) => badge.status === ProgressStatus.Complete,
+    ).length;
+    const percent = countable.length
+        ? Math.round((done / countable.length) * 100)
+        : 0;
     const firstName = me.full_name.split(" ")[0];
 
     // One block per path row, in order, skipping rows with no badges for this Scout
@@ -103,15 +115,20 @@ function ScoutHome() {
                         </span>
                     )}
                     {/* Amber tag until the Admin verifies the Scout, the same colour as "waiting" elsewhere */}
-                    {!me.is_verified && <span className="tag tag-progress">Waiting for verification</span>}
+                    {!me.is_verified && (
+                        <span className="tag tag-progress">
+                            Waiting for verification
+                        </span>
+                    )}
                 </div>
             </header>
 
             {/* Shown until the Admin verifies the Scout; the wireframe's amber notice */}
             {!me.is_verified && (
                 <p className="verify-notice" role="status">
-                    Admin hasn't verified your Scout registration yet. You can still log activities and
-                    your Leader can confirm them, but badges stay shaded until you're verified.
+                    Admin hasn't verified your Scout registration yet. You can
+                    still log activities and your Leader can confirm them, but
+                    badges stay shaded until you're verified.
                 </p>
             )}
 
@@ -119,7 +136,10 @@ function ScoutHome() {
                 <div className="progress-card">
                     <p className="eyebrow">Top award</p>
                     <h2>Rambu Pengakap Muda</h2>
-                    <progress value={done} max={Math.max(countable.length, 1)} />
+                    <progress
+                        value={done}
+                        max={Math.max(countable.length, 1)}
+                    />
                     <p>
                         {done} of {countable.length} badges · {percent}%
                     </p>
@@ -130,7 +150,10 @@ function ScoutHome() {
                 <div className="progress-card">
                     <p className="eyebrow">Your progress</p>
                     <h2>{me.level_name ?? "Your badges"}</h2>
-                    <progress value={done} max={Math.max(countable.length, 1)} />
+                    <progress
+                        value={done}
+                        max={Math.max(countable.length, 1)}
+                    />
                     <p>
                         {done} of {countable.length} badges · {percent}%
                     </p>
@@ -141,7 +164,9 @@ function ScoutHome() {
                 rows.map(({ row, rowBadges }) => (
                     <div className="path-row" key={row}>
                         <h2>{ROW_TITLE[row]}</h2>
-                        <div className="badge-grid">{rowBadges.map(renderBadge)}</div>
+                        <div className="badge-grid">
+                            {rowBadges.map(renderBadge)}
+                        </div>
                     </div>
                 ))
             ) : (

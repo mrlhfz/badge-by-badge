@@ -28,7 +28,9 @@ export default function LeaderHome() {
     }
 
     // Use the first name in the greeting, or a plain one if the profile has no name
-    const firstName = summary.full_name ? summary.full_name.split(" ")[0] : "Leader";
+    const firstName = summary.full_name
+        ? summary.full_name.split(" ")[0]
+        : "Leader";
     // "1 entry" for one, "2 entries" otherwise
     const entryWord = summary.pending_entries === 1 ? "entry" : "entries";
 
@@ -44,10 +46,12 @@ export default function LeaderHome() {
             <div className="progress-card">
                 <p className="eyebrow">Your troop</p>
                 <h2>
-                    {summary.scout_count} {summary.scout_count === 1 ? "Scout" : "Scouts"}
+                    {summary.scout_count}{" "}
+                    {summary.scout_count === 1 ? "Scout" : "Scouts"}
                 </h2>
                 <p>
-                    {summary.pending_entries} {entryWord} waiting for confirmation
+                    {summary.pending_entries} {entryWord} waiting for
+                    confirmation
                 </p>
             </div>
 
@@ -64,7 +68,9 @@ export default function LeaderHome() {
                         <span className="badge-name">Entries to confirm</span>
                         <span
                             className={
-                                summary.pending_entries > 0 ? "tag tag-warn" : "tag"
+                                summary.pending_entries > 0
+                                    ? "tag tag-warn"
+                                    : "tag"
                             }
                         >
                             {summary.pending_entries}

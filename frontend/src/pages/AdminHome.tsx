@@ -68,7 +68,9 @@ export function AdminHomeView({ home }: { home: AdminHome }) {
                         <span className="badge-name">Verify Scouts</span>
                         <span
                             className={
-                                home.unverified_scouts > 0 ? "tag tag-warn" : "tag"
+                                home.unverified_scouts > 0
+                                    ? "tag tag-warn"
+                                    : "tag"
                             }
                         >
                             {home.unverified_scouts}
@@ -89,10 +91,7 @@ export function AdminHomeView({ home }: { home: AdminHome }) {
                 )}
                 <ul>
                     {home.recent_verifications.map((item) => (
-                        <ActivityRow
-                            key={item.id}
-                            item={item}
-                        />
+                        <ActivityRow key={item.id} item={item} />
                     ))}
                 </ul>
             </div>

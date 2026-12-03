@@ -21,7 +21,11 @@
     --space: 12px;
     --radius: 8px;
 
-    font: 16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    font:
+        16px/1.5 system-ui,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
     color: var(--text);
     background: var(--bg);
 }
@@ -407,7 +411,11 @@ a.badge-card:hover {
 .badge-image {
     height: 80px;
     border-radius: var(--radius);
-    background: repeating-linear-gradient(45deg, #d9d6cc 0 10px, #e8e6df 10px 20px);
+    background: repeating-linear-gradient(
+        45deg,
+        #d9d6cc 0 10px,
+        #e8e6df 10px 20px
+    );
 }
 
 .badge-name {
@@ -920,7 +928,11 @@ a.badge-card:hover {
     width: 48px;
     height: 48px;
     border-radius: var(--radius);
-    background: repeating-linear-gradient(45deg, #d9d6cc 0 8px, #e8e6df 8px 16px);
+    background: repeating-linear-gradient(
+        45deg,
+        #d9d6cc 0 8px,
+        #e8e6df 8px 16px
+    );
 }
 
 /* The badge name as a button: underlined, with a small arrow that turns when the requirements are open */

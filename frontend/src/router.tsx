@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import RequireAuth from "./components/RequireAuth";
 import RequireRole from "./components/RequireRole";
 import { Role } from "./enums";
@@ -41,13 +41,21 @@ export const router = createBrowserRouter([
                         element: <RequireRole allowed={[Role.Leader]} />,
                         children: [
                             { path: "troop", element: <LeaderTroop /> },
-                            { path: "troop/pending", element: <LeaderPending /> },
+                            {
+                                path: "troop/pending",
+                                element: <LeaderPending />,
+                            },
                             { path: "troop/log", element: <LeaderLog /> },
-                            { path: "troop/scouts/:scoutId", element: <LeaderScout /> },
+                            {
+                                path: "troop/scouts/:scoutId",
+                                element: <LeaderScout />,
+                            },
                         ],
                     },
                 ],
             },
+            // Old Leader bookmarks land on the troop screen instead of a not-found page
+            { path: "leader/*", element: <Navigate to="/troop" replace /> },
             { path: "*", element: <NotFound /> },
         ],
     },
