@@ -83,6 +83,7 @@ def with_counts(
 
 
 # Every badge, or just one level's badges, including soft-deleted ones, in display order
+# Not paged on purpose: the catalog is small for the MVP. Add limit and offset if it grows
 def list_badges(db: Session, level_id: uuid.UUID | None = None) -> list[BadgeAdminOut]:
     # Joining Level brings each badge's top award with it, and lets the list follow level order
     query = (

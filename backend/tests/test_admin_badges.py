@@ -147,3 +147,46 @@ def test_with_one_count_builds_the_response_from_a_real_badge():
 
     assert row.requirement_count == 2
     assert row.top_award == "Rambu Pengakap Muda"
+
+
+# A session for the Admin list route: scalar() gives the role, and each execute()
+# gives the next prepared list of rows, in the order list_badges runs its queries
+class FakeListSession:
+    def __init__(self, role, results):
+        self.role = role
+        self.results = list(results)
+
+    def scalar(self, statement):
+        return self.role
+
+    def execute(self, statement):
+        return SimpleNamespace(all=lambda: self.results.pop(0))
+
+
+# An Admin can list badges with no level_id; each badge carries its count and level's top award
+def test_admin_lists_badges_without_a_level_id(client_as):
+    badge = Badge(
+        id=uuid.uuid4(),
+        level_id=uuid.uuid4(),
+        stream_id=None,
+        name="Memasak",
+        description="",
+        sort_order=1,
+        kind=BadgeKind.Skill,
+        path_row=None,
+        deleted_at=None,
+    )
+    client = client_as(Role.Admin)
+    # First execute() is the badge query (badge, top award); second is the requirement counts
+    session = FakeListSession(
+        Role.Admin, [[(badge, "Rambu Pengakap Muda")], [(badge.id, 2)]]
+    )
+    app.dependency_overrides[get_db] = lambda: session
+
+    response = client.get("/admin/badges")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["requirement_count"] == 2
+    assert body[0]["top_award"] == "Rambu Pengakap Muda"
