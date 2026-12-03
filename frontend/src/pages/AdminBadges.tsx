@@ -95,7 +95,9 @@ export default function AdminBadges() {
             setReloadKey((key) => key + 1);
         } catch {
             // Keep the list on screen, and show the message above it
-            setActionError("That didn't work. Check the details and try again.");
+            setActionError(
+                "That didn't work. Check the details and try again.",
+            );
         }
     }
 
@@ -118,9 +120,13 @@ export default function AdminBadges() {
             return;
         }
         run(() =>
-            authedRequest<void>(`/admin/badges/${badge.id}`, session.access_token, {
-                method: "DELETE",
-            }),
+            authedRequest<void>(
+                `/admin/badges/${badge.id}`,
+                session.access_token,
+                {
+                    method: "DELETE",
+                },
+            ),
         );
     }
 
@@ -129,10 +135,14 @@ export default function AdminBadges() {
             return;
         }
         run(() =>
-            authedRequest<AdminBadge>(`/admin/badges/${badge.id}`, session.access_token, {
-                method: "PATCH",
-                body: toBody(form),
-            }),
+            authedRequest<AdminBadge>(
+                `/admin/badges/${badge.id}`,
+                session.access_token,
+                {
+                    method: "PATCH",
+                    body: toBody(form),
+                },
+            ),
         );
     }
 
@@ -150,7 +160,8 @@ export default function AdminBadges() {
         return catalog?.levels.find((level) => level.id === id)?.name ?? "";
     }
     // The form's default level: the chosen one, or the first level when "All levels" is on
-    const formLevelId = levelId === ALL_LEVELS ? (catalog.levels[0]?.id ?? "") : levelId;
+    const formLevelId =
+        levelId === ALL_LEVELS ? (catalog.levels[0]?.id ?? "") : levelId;
 
     return (
         <section className="wide-page">
@@ -232,7 +243,9 @@ export default function AdminBadges() {
                                 <th scope="col">Level</th>
                                 <th scope="col">Requirements</th>
                                 <th scope="col">Counts toward</th>
-                                <th scope="col" className="table-actions">Actions</th>
+                                <th scope="col" className="table-actions">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -242,23 +255,33 @@ export default function AdminBadges() {
                                     <tr>
                                         <td>
                                             {/* Grey placeholder until badges have pictures */}
-                                            <div className="badge-thumb" aria-hidden="true" />
+                                            <div
+                                                className="badge-thumb"
+                                                aria-hidden="true"
+                                            />
                                         </td>
                                         <td>
                                             {badge.deleted_at ? (
                                                 <span className="badge-name">
                                                     {badge.name}{" "}
-                                                    <span className="tag tag-locked">Deleted</span>
+                                                    <span className="tag tag-locked">
+                                                        Deleted
+                                                    </span>
                                                 </span>
                                             ) : (
                                                 // The name opens the requirements panel below the row
                                                 <button
                                                     type="button"
                                                     className="name-button"
-                                                    aria-expanded={openBadgeId === badge.id}
+                                                    aria-expanded={
+                                                        openBadgeId === badge.id
+                                                    }
                                                     onClick={() =>
                                                         setOpenBadgeId(
-                                                            openBadgeId === badge.id ? null : badge.id,
+                                                            openBadgeId ===
+                                                                badge.id
+                                                                ? null
+                                                                : badge.id,
                                                         )
                                                     }
                                                 >
@@ -271,57 +294,61 @@ export default function AdminBadges() {
                                         <td>{badge.top_award}</td>
                                         <td className="table-actions">
                                             {!badge.deleted_at && (
-                                                    <div className="scout-actions">
-                                                        {/* A square-pen icon for editing, as on the old screen */}
-                                                        <button
-                                                            type="button"
-                                                            className="pen-button"
-                                                            onClick={() => setEditing(badge)}
-                                                            aria-label="Edit"
-                                                            title="Edit"
+                                                <div className="scout-actions">
+                                                    {/* A square-pen icon for editing, as on the old screen */}
+                                                    <button
+                                                        type="button"
+                                                        className="pen-button"
+                                                        onClick={() =>
+                                                            setEditing(badge)
+                                                        }
+                                                        aria-label="Edit"
+                                                        title="Edit"
+                                                    >
+                                                        <svg
+                                                            width="20"
+                                                            height="20"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            aria-hidden="true"
                                                         >
-                                                            <svg
-                                                                width="20"
-                                                                height="20"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="2"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                aria-hidden="true"
-                                                            >
-                                                                <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                                                <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
-                                                            </svg>
-                                                        </button>
-                                                        {/* A trash icon for deleting */}
-                                                        <button
-                                                            type="button"
-                                                            className="trash-button"
-                                                            onClick={() => remove(badge)}
-                                                            aria-label="Delete"
-                                                            title="Delete"
+                                                            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                                            <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
+                                                        </svg>
+                                                    </button>
+                                                    {/* A trash icon for deleting */}
+                                                    <button
+                                                        type="button"
+                                                        className="trash-button"
+                                                        onClick={() =>
+                                                            remove(badge)
+                                                        }
+                                                        aria-label="Delete"
+                                                        title="Delete"
+                                                    >
+                                                        <svg
+                                                            width="20"
+                                                            height="20"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="2"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            aria-hidden="true"
                                                         >
-                                                            <svg
-                                                                width="20"
-                                                                height="20"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="2"
-                                                                strokeLinecap="round"
-                                                                strokeLinejoin="round"
-                                                                aria-hidden="true"
-                                                            >
-                                                                <path d="M3 6h18" />
-                                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                                                <path d="M10 11v6" />
-                                                                <path d="M14 11v6" />
-                                                            </svg>
-                                                        </button>
-                                                    </div>
+                                                            <path d="M3 6h18" />
+                                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                            <path d="M10 11v6" />
+                                                            <path d="M14 11v6" />
+                                                        </svg>
+                                                    </button>
+                                                </div>
                                             )}
                                         </td>
                                     </tr>
@@ -342,8 +369,12 @@ export default function AdminBadges() {
                                                     badge={badge}
                                                     catalog={catalog}
                                                     defaultLevelId={formLevelId}
-                                                    onSave={(form) => save(badge, form)}
-                                                    onCancel={() => setEditing(null)}
+                                                    onSave={(form) =>
+                                                        save(badge, form)
+                                                    }
+                                                    onCancel={() =>
+                                                        setEditing(null)
+                                                    }
                                                 />
                                             </td>
                                         </tr>
@@ -393,7 +424,13 @@ type FormProps = {
 };
 
 // Edit form for one badge; the level and stream can be changed here
-function BadgeEditForm({ badge, catalog, defaultLevelId, onSave, onCancel }: FormProps) {
+function BadgeEditForm({
+    badge,
+    catalog,
+    defaultLevelId,
+    onSave,
+    onCancel,
+}: FormProps) {
     const [form, setForm] = useState<BadgeForm>({
         level_id: badge?.level_id ?? defaultLevelId,
         stream_id: badge?.stream_id ?? "",
@@ -442,7 +479,10 @@ function BadgeEditForm({ badge, catalog, defaultLevelId, onSave, onCancel }: For
                 </label>
                 <label>
                     Kind
-                    <select value={form.kind} onChange={(e) => update("kind", e.target.value)}>
+                    <select
+                        value={form.kind}
+                        onChange={(e) => update("kind", e.target.value)}
+                    >
                         <option value={BadgeKind.Compulsory}>Compulsory</option>
                         <option value={BadgeKind.Skill}>Skill</option>
                     </select>
@@ -487,7 +527,11 @@ function BadgeEditForm({ badge, catalog, defaultLevelId, onSave, onCancel }: For
             </div>
             <div className="form-actions">
                 <button type="submit">Save</button>
-                <button type="button" className="outline-button" onClick={onCancel}>
+                <button
+                    type="button"
+                    className="outline-button"
+                    onClick={onCancel}
+                >
                     Cancel
                 </button>
             </div>
