@@ -104,6 +104,23 @@ def list_badges(db: Session, level_id: uuid.UUID) -> list[BadgeAdminOut]:
     return with_counts(list(badges), counts, top_award)
 
 
+# Wraps one saved badge with its requirement count and its level's top award,
+# so create and edit return the same shape as the list
+def with_one_count(db: Session, badge: Badge) -> BadgeAdminOut:
+    # Count only this badge's live (not deleted) requirements
+    count = db.scalar(
+        select(func.count(Requirement.id)).where(
+            Requirement.badge_id == badge.id,
+            Requirement.deleted_at.is_(None),
+        )
+    )
+    # The level supplies the top award text
+    level = db.get(Level, badge.level_id)
+    top_award = level.top_award if level else ""
+    # Reuse with_counts so the output shape is built in one place
+    return with_counts([badge], {badge.id: count or 0}, top_award)[0]
+
+
 # Creates a badge; a duplicate name at the same level and stream is a 409
 def create_badge(db: Session, body: BadgeCreate) -> Badge:
     assert_level_and_stream_exist(db, body.level_id, body.stream_id)

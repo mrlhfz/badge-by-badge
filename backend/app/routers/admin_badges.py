@@ -36,7 +36,9 @@ def list_badges(
 # Admin: create a badge on a level, with an optional stream
 @router.post("", response_model=BadgeAdminOut, status_code=status.HTTP_201_CREATED)
 def create_badge(body: BadgeCreate, db: Annotated[Session, Depends(get_db)]):
-    return badge_service.create_badge(db, body)
+    badge = badge_service.create_badge(db, body)
+    # Add the count and top award the response model requires
+    return badge_service.with_one_count(db, badge)
 
 
 # Admin: change a badge's level, stream, name, description, order, kind or path row
@@ -47,7 +49,9 @@ def update_badge(
     db: Annotated[Session, Depends(get_db)],
 ):
     badge = badge_service.get_badge_or_404(db, badge_id)
-    return badge_service.update_badge(db, badge, body)
+    updated = badge_service.update_badge(db, badge, body)
+    # Add the count and top award the response model requires
+    return badge_service.with_one_count(db, updated)
 
 
 # Admin: soft-delete a badge

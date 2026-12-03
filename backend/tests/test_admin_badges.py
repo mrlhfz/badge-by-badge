@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from app.auth import get_current_user_id
 from app.database import get_db
 from app.enums import BadgeKind, Role
-from app.services.admin_badges import with_counts
+from app.models.progress import Badge
+from app.services.admin_badges import with_counts, with_one_count
 from main import app
 
 
@@ -73,3 +74,37 @@ def test_with_counts_fills_each_badge_from_its_count():
     assert rows[0].requirement_count == 3
     assert rows[1].requirement_count == 0
     assert all(row.top_award == "Rambu Pengakap Muda" for row in rows)
+
+
+# A session stand-in for with_one_count: scalar() gives the count, get() gives the level
+class FakeCountSession:
+    def __init__(self, count, level):
+        self.count = count
+        self.level = level
+
+    def scalar(self, statement):
+        return self.count
+
+    def get(self, model, key):
+        return self.level
+
+
+# A real Badge row has no count or top award; with_one_count adds both, so the response model accepts it
+def test_with_one_count_builds_the_response_from_a_real_badge():
+    badge = Badge(
+        id=uuid.uuid4(),
+        level_id=uuid.uuid4(),
+        stream_id=None,
+        name="Memasak",
+        description="",
+        sort_order=1,
+        kind=BadgeKind.Skill,
+        path_row=None,
+        deleted_at=None,
+    )
+    level = SimpleNamespace(top_award="Rambu Pengakap Muda")
+
+    row = with_one_count(FakeCountSession(2, level), badge)
+
+    assert row.requirement_count == 2
+    assert row.top_award == "Rambu Pengakap Muda"
