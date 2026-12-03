@@ -6,10 +6,10 @@ import { authedRequest } from "../lib/api";
 import { filterBadges } from "../lib/filters";
 import { useAuth } from "../lib/useAuth";
 
-// The chip that shows the badges of every level at once
+// The dropdown option that shows the badges of every level at once
 const ALL_LEVELS = "all";
 
-// The badge catalog: level chips and a search box above a table of badges
+// The badge catalog: a level dropdown and a search box above a table of badges
 export default function AdminBadges() {
     const { session } = useAuth();
     const [catalog, setCatalog] = useState<Catalog | null>(null);
@@ -60,8 +60,9 @@ export default function AdminBadges() {
                 }
             })
             .catch(() => {
+                // A failed reload keeps the list on screen; only the levels failing replaces the page
                 if (!ignore) {
-                    setError("Could not load badges");
+                    setActionError("Could not load badges. Try again.");
                 }
             });
         return () => {

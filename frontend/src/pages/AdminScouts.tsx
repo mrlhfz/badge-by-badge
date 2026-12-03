@@ -7,13 +7,9 @@ import { filterScouts } from "../lib/filters";
 import { useAuth } from "../lib/useAuth";
 
 // The Admin's list of Scouts, with a button to verify or unverify each one
-// Unverified Scouts first, then verified ones; each group is in alphabetical order
+// Alphabetical by name; the Waiting and Verified chips show one group at a time
 function sortScouts(scouts: AdminScout[]): AdminScout[] {
-    return [...scouts].sort(
-        (a, b) =>
-            Number(a.is_verified) - Number(b.is_verified) ||
-            a.full_name.localeCompare(b.full_name),
-    );
+    return [...scouts].sort((a, b) => a.full_name.localeCompare(b.full_name));
 }
 
 export default function AdminScouts() {
@@ -88,6 +84,7 @@ export default function AdminScouts() {
                     <button
                         type="button"
                         className={showVerified ? "chip" : "chip chip-active"}
+                        aria-pressed={!showVerified}
                         onClick={() => setShowVerified(false)}
                     >
                         Waiting ({waitingCount})
@@ -95,6 +92,7 @@ export default function AdminScouts() {
                     <button
                         type="button"
                         className={showVerified ? "chip chip-active" : "chip"}
+                        aria-pressed={showVerified}
                         onClick={() => setShowVerified(true)}
                     >
                         Verified ({verifiedCount})

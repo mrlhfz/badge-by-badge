@@ -825,7 +825,7 @@ a.badge-card:hover {
     pointer-events: none;
 }
 
-/* On a desktop these pages (the Admin home and the badge catalog) take the full window width.
+/* On a desktop these pages (the Admin home, Scouts and the badge catalog) take the full window width.
    The padding is included in that width, so the content stays inside the window. */
 .wide-page {
     box-sizing: border-box;
